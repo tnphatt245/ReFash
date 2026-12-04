@@ -27,9 +27,11 @@ Mỗi sản phẩm được trích xuất trước một vector đặc trưng h�
 
 Để tránh hiện tượng nhiễu chiếu tuyến tính khi tinh chỉnh trên tập dữ liệu quy mô vừa, điểm tương đồng AI thô kết hợp cả tích vô hướng từ hai tháp mạng lẫn độ tương đồng Cosine trực tiếp trên vector ảnh ResNet50 đã chuẩn hóa $L_2$:
 
-$$S_{\text{raw\_ai}}(u, i) = 0.4 \cdot \langle e_u, e_i \rangle + 0.6 \cdot \frac{\langle v_u, v_i \rangle}{\|v_u\|_2 \|v_i\|_2 + \epsilon}$$
+$$
+S_{\text{raw\_ai}}(u, i) = 0.4 \cdot \langle e_u, e_i \rangle + 0.6 \cdot \frac{\langle v_u, v_i \rangle}{\|v_u\|_2 \|v_i\|_2 + \epsilon}
+$$
 
-Sau đó, điểm $S_{\text{raw\_ai}}(u, i)$ được chuẩn hóa **Min-Max** theo từng phiên người dùng về đoạn $[0, 1]$ nhằm đồng bộ thang đo với các đặc trưng luật nhị phân.
+au đó, điểm $S_{\text{raw\_ai}}(u, i)$ được chuẩn hóa **Min-Max** theo từng phiên người dùng về đoạn $[0, 1]$ nhằm đồng bộ thang đo với các đặc trưng luật nhị phân.
 
 ### 2.2. Nhánh Luật nghiệp vụ (Domain Rule Features)
 
