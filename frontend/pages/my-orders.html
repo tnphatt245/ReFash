@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch Sử Đơn Hàng - REFASH Studio</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- FILE CSS RIÊNG DỰ ÁN -->
+    <link rel="stylesheet" href="../css/style.css">
+    
+    <style>
+        /* EDITORIAL MINIMALIST BADGES DÀNH CHO KHÁCH HÀNG */
+        .status-badge {
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            padding: 6px 12px;
+            text-transform: uppercase;
+            font-weight: 600;
+            border-radius: 0 !important;
+        }
+        .badge-ChoXacNhan { background-color: #f8f9fa; color: #212529; border: 1px solid #ced4da; }
+        .badge-DaThanhToan { background-color: #212529; color: #ffffff; }
+        .badge-DangGiao { background-color: #ffffff; color: #004085; border: 1px solid #004085; }
+        .badge-DaGiao { background-color: #e9ecef; color: #0f5132; border: 1px solid #0f5132; }
+        .badge-GiaoThatBai { background-color: #ffffff; color: #dc3545; border: 1px solid #dc3545; }
+        .badge-HoanThanh { background-color: #000000; color: #ffffff; }
+        .badge-DaHuy { background-color: #f8d7da; color: #842029; border: 1px solid #f5c2c7; }
+    </style>
+</head>
+<body class="bg-white text-dark">
+
+    <!-- HEADER MINIMALIST KHÁCH HÀNG -->
+    <header class="bg-white border-bottom border-dark py-3">
+        <div class="container d-flex align-items-center justify-content-between">
+            <a href="home.html" class="brand-logo-editorial text-dark text-decoration-none fs-4 fw-bold text-uppercase tracking-widest">
+                REFASH <span class="serif-accent fw-normal text-muted">Studio</span>
+            </a>
+            <a href="home.html" class="text-dark text-decoration-none fs-8 fw-semibold text-uppercase tracking-wider">
+                <i class="fa-solid fa-arrow-left me-1"></i> Quay lại cửa hàng
+            </a>
+        </div>
+    </header>
+
+    <main class="container my-5">
+        <!-- TITLE BAR -->
+        <div class="d-flex justify-content-between align-items-end border-bottom border-dark pb-3 mb-4">
+            <div>
+                <span class="text-uppercase fs-9 text-muted tracking-widest fw-semibold">Personal Orders Tracking</span>
+                <h2 class="fw-bold text-uppercase fs-3 mt-1 mb-0 tracking-tight">LỊCH SỬ ĐƠN HÀNG</h2>
+            </div>
+            <button class="btn btn-outline-dark rounded-0 fs-8 text-uppercase tracking-wider px-3 py-2 fw-semibold" onclick="loadMyOrders()">
+                <i class="fa-solid fa-rotate me-1"></i> Làm mới
+            </button>
+        </div>
+
+        <!-- ORDERS CONTAINER -->
+        <div id="orders-container" class="d-flex flex-column gap-4">
+            <div class="text-center py-5 text-muted fs-8 text-uppercase tracking-wider">Đang tải danh sách đơn hàng...</div>
+        </div>
+    </main>
+
+    <!-- BOOTSTRAP JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // BẢNG HIỂN THỊ TRẠNG THÁI MINIMALIST CHO KHÁCH HÀNG
+        const statusTextMap = {
+            'ChoXacNhan': 'Chờ xác nhận',
+            'DaThanhToan': 'Đã thanh toán',
+            'DangGiao': 'Đang giao hàng 🚚',
+            'DaGiao': 'Đã giao hàng thành công 📦',
+            'GiaoThatBai': 'Giao thất bại (Trả về kho) ⚠️',
+            'HoanThanh': 'Đơn hàng hoàn tất ✅',
+            'DaHuy': 'Đơn đã hủy ❌'
+        };
+
+        document.addEventListener('DOMContentLoaded', loadMyOrders);
+
+        // HÀM TẢI ĐƠN HÀNG CỦA KHÁCH TỪ BACKEND MYSQL
+        async function loadMyOrders() {
+            const container = document.getElementById('orders-container');
+            const userStr = localStorage.getItem('currentUser') || localStorage.getItem('user');
+            let userId = 1;
+            if (userStr) {
+                try { userId = JSON.parse(userStr).id || 1; } catch(e){}
+            }
+
+            try {
+                const res = await fetch(`http://127.0.0.1:8000/api/products/orders/user/${userId}/`);
+                const result = await res.json();
+
+                if (res.ok && result.status === 'success') {
+                    const orders = result.orders || [];
+                    if (orders.length === 0) {
+                        container.innerHTML = `
+                            <div class="border p-5 text-center rounded-0 text-muted fs-8 text-uppercase tracking-wider">
+                                Bạn chưa có đơn hàng nào tại REFASH Studio.
+                            </div>`;
+                        return;
+                    }
+
+                    container.innerHTML = orders.map(o => `
+                        <div class="border border-dark p-4 rounded-0 bg-white">
+                            <!-- HEADER ĐƠN HÀNG -->
+                            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center border-bottom pb-3 mb-3 gap-2">
+                                <div>
+                                    <span class="fw-bold fs-6 text-uppercase me-2 text-dark font-monospace">${o.ma_dh}</span>
+                                    <span class="text-muted fs-8">| Ngày đặt: ${o.ngay_tao}</span>
+                                </div>
+                                <div>
+                                    <span class="status-badge badge-${o.trang_thai}">
+                                        ${statusTextMap[o.trang_thai] || o.trang_thai}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- DANH SÁCH MÓN HÀNG MUA -->
+                            <div class="d-flex flex-column gap-2 mb-3 border-bottom pb-3">
+                                ${o.items.map(item => `
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <img src="${item.image}" width="40" height="50" class="object-fit-cover border rounded-0">
+                                            <div>
+                                                <div class="fw-bold fs-8 text-uppercase tracking-wider text-dark">${item.ten_sp}</div>
+                                                <div class="text-muted fs-9">Màu: ${item.mau_sac} | Size: ${item.kich_co} | Số lượng: x${item.so_luong}</div>
+                                            </div>
+                                        </div>
+                                        <div class="fw-bold fs-8 text-dark">${Number(item.gia_ban).toLocaleString('vi-VN')} ₫</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+
+                            <!-- THÔNG TIN NHẬN HÀNG & THAO TÁC KHÁCH HÀNG -->
+                            <div class="row g-3 align-items-end">
+                                <div class="col-12 col-md-7 fs-8 text-muted">
+                                    <div class="mb-1"><strong class="text-dark text-uppercase">Người nhận:</strong> ${o.ho_ten} (${o.so_dien_thoai})</div>
+                                    <div class="mb-1"><strong class="text-dark text-uppercase">Địa chỉ:</strong> ${o.dia_chi}</div>
+                                    <div><strong class="text-dark text-uppercase">Phương thức:</strong> ${o.phuong_thuc}</div>
+                                </div>
+
+                                <div class="col-12 col-md-5 text-md-end">
+                                    <div class="fs-9 text-uppercase text-muted fw-bold mb-1 tracking-wider">Tổng thanh toán:</div>
+                                    <div class="fs-4 fw-bold text-dark mb-2">${Number(o.tong_tien).toLocaleString('vi-VN')} ₫</div>
+
+                                    <div class="d-flex gap-2 justify-content-md-end">
+                                        <!-- NÚT HỦY ĐƠN (CHỈ HIỆN KHI CHỜ XÁC NHẬN HOẶC MỚI THANH TOÁN) -->
+                                        ${(o.trang_thai === 'ChoXacNhan' || o.trang_thai === 'DaThanhToan') ? `
+                                            <button class="btn btn-outline-danger btn-sm rounded-0 fs-8 text-uppercase px-3 fw-bold tracking-wider" onclick="cancelOrder(${o.raw_id})">
+                                                Hủy đơn hàng
+                                            </button>
+                                        ` : ''}
+
+                                        <!-- NÚT XÁC NHẬN ĐÃ NHẬN HÀNG (KHI SHIPPER ĐÃ GIAO ĐẾN) -->
+                                        ${(o.trang_thai === 'DangGiao' || o.trang_thai === 'DaGiao') ? `
+                                            <button class="btn btn-dark btn-sm rounded-0 fs-8 text-uppercase px-3 fw-bold tracking-wider" onclick="confirmReceivedOrder(${o.raw_id})">
+                                                Đã nhận được hàng
+                                            </button>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch(e) {
+                container.innerHTML = `<div class="text-center text-danger py-4 fs-8 text-uppercase">Không thể truy xuất dữ liệu đơn hàng!</div>`;
+            }
+        }
+
+        // KHÁCH HÀNG THỰC HIỆN HỦY ĐƠN HÀNG
+        async function cancelOrder(orderId) {
+            if (!confirm('Bạn có chắc chắn muốn hủy đơn hàng này không? Khối lượng tồn kho sẽ được hoàn lại.')) return;
+
+            try {
+                const res = await fetch('http://127.0.0.1:8000/api/products/orders/cancel/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ order_id: orderId })
+                });
+
+                const result = await res.json();
+                alert(result.message);
+                if (res.ok && result.status === 'success') {
+                    loadMyOrders();
+                }
+            } catch(e) {
+                alert('Lỗi kết nối máy chủ!');
+            }
+        }
+
+        // KHÁCH HÀNG BẤM XÁC NHẬN ĐÃ NHẬN HÀNG
+        async function confirmReceivedOrder(orderId) {
+            if (!confirm('Xác nhận bạn đã nhận đủ sản phẩm và hoàn tất đơn hàng?')) return;
+
+            try {
+                const res = await fetch('http://127.0.0.1:8000/api/products/orders/admin-update-status/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ order_id: orderId, trang_thai: 'HoanThanh' })
+                });
+
+                const result = await res.json();
+                alert(result.message || 'Cảm ơn bạn đã lựa chọn mua sắm tại REFASH Studio!');
+                if (res.ok && result.status === 'success') {
+                    loadMyOrders();
+                }
+            } catch(e) {
+                alert('Lỗi kết nối máy chủ!');
+            }
+        }
+    </script>
+</body>
+</html>

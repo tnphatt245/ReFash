@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Nhập - REFASH Studio</title>
+    <link rel="shortcut icon" href="#">
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- FILE CSS CHUNG DỰ ÁN -->
+    <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        body {
+            background-color: #fafafa;
+        }
+
+        .auth-container {
+            max-width: 440px;
+            margin: 110px auto 60px;
+        }
+
+        .auth-card {
+            border: 1px solid var(--border-light);
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 4px;
+        }
+
+        .form-control-editorial {
+            border: 1px solid var(--border-light);
+            padding: 12px 16px;
+            font-size: 0.85rem;
+            border-radius: 2px;
+            background-color: #ffffff;
+        }
+
+        .form-control-editorial:focus {
+            border-color: #111111;
+            box-shadow: none;
+        }
+
+        .password-group {
+            position: relative;
+        }
+
+        .toggle-password-btn {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #888888;
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 0;
+            z-index: 10;
+        }
+
+        .toggle-password-btn:hover {
+            color: #111111;
+        }
+
+        .btn-editorial-dark {
+            background: #111111;
+            color: #ffffff;
+            border: 1px solid #111111;
+            padding: 14px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-editorial-dark:hover {
+            background: #333333;
+            color: #ffffff;
+        }
+
+        .brand-header-auth {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER OVERLAY CỐ ĐỊNH -->
+    <header class="editorial-header px-4 py-3 border-bottom position-fixed top-0 start-0 w-100 bg-white" style="z-index: 1000;">
+        <div class="text-center w-100">
+            <a href="home.html" class="brand-logo-editorial text-dark">
+                REFASH <span class="serif-accent">Studio</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- MAIN LOGIN CONTAINER -->
+    <div class="container auth-container">
+        <div class="auth-card">
+            <div class="brand-header-auth">
+                <span class="text-uppercase text-muted fs-8 fw-semibold tracking-wider d-block mb-1">Welcome Back</span>
+                <h4 class="fw-bold text-dark text-uppercase tracking-wider fs-5 mb-0">Đăng Nhập</h4>
+            </div>
+
+            <div id="alertMessage" class="alert d-none fs-7 py-2 px-3 mb-3 text-center fw-medium border-0" role="alert"></div>
+
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label class="form-label fs-8 text-uppercase fw-semibold text-muted">Tên đăng nhập</label>
+                    <input type="text" id="username" class="form-control form-control-editorial" required placeholder="Nhập username">
+                </div>
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label class="form-label fs-8 text-uppercase fw-semibold text-muted mb-0">Mật khẩu</label>
+                    </div>
+                    <div class="password-group">
+                        <input type="password" id="password" class="form-control form-control-editorial pe-5" required placeholder="••••••••">
+                        <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility()">
+                            <i class="fa-regular fa-eye" id="eye-icon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-editorial-dark mb-4" id="btn-login">Đăng Nhập</button>
+            </form>
+
+            <div class="text-center fs-7 text-muted border-top pt-3">
+                Chưa có tài khoản? <a href="register.html" class="text-dark fw-bold text-decoration-none">Đăng ký ngay</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        const API_URL = 'http://127.0.0.1:8000/api/accounts/login/';
+
+        // Hàm Ẩn / Hiện Mật khẩu
+        function togglePasswordVisibility() {
+            const pwdInput = document.getElementById('password');
+            const icon = document.getElementById('eye-icon');
+            if (pwdInput.type === 'password') {
+                pwdInput.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                pwdInput.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const alertBox = document.getElementById('alertMessage');
+            const btnLogin = document.getElementById('btn-login');
+            alertBox.classList.add('d-none');
+
+            const payload = {
+                username: document.getElementById('username').value.trim(),
+                password: document.getElementById('password').value
+            };
+
+            // Trạng thái đang tải
+            btnLogin.disabled = true;
+            btnLogin.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang xác thực...';
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.status !== 'error') {
+                    alertBox.className = 'alert alert-dark text-center fw-medium border-0';
+                    alertBox.innerText = `Xin chào ${data.user ? data.user.username : 'bạn'}! Đang chuyển hướng...`;
+                    alertBox.classList.remove('d-none');
+
+                    // Lưu thông tin đăng nhập vào localStorage
+                    const userData = data.user || data;
+                    localStorage.setItem('currentUser', JSON.stringify(userData));
+                    localStorage.setItem('user', JSON.stringify(userData));
+
+                    // Chuyển hướng trực tiếp tới trang chủ home.html
+                    setTimeout(() => {
+                        window.location.href = 'home.html';
+                    }, 1000);
+                } else {
+                    alertBox.className = 'alert alert-danger text-center fw-medium border-0';
+                    alertBox.innerText = data.message || 'Tên đăng nhập hoặc mật khẩu không chính xác!';
+                    alertBox.classList.remove('d-none');
+                    btnLogin.disabled = false;
+                    btnLogin.innerText = 'Đăng Nhập';
+                }
+            } catch (err) {
+                alertBox.className = 'alert alert-danger text-center fw-medium border-0';
+                alertBox.innerText = 'Không thể kết nối đến máy chủ Django!';
+                alertBox.classList.remove('d-none');
+                btnLogin.disabled = false;
+                btnLogin.innerText = 'Đăng Nhập';
+            }
+        });
+    </script>
+</body>
+</html>

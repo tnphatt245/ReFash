@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Quản Trị - REFASH Studio</title>
+    <link rel="shortcut icon" href="#">
+
+    <!-- Bootstrap 5 CSS & FontAwesome Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- BOOTSTRAP 5 JS (ĐẶT Ở HEAD ĐỂ TRÁNH LỖI UNCAUGHT REFERENCEERROR: BOOTSTRAP IS NOT DEFINED) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/bootstrap.bundle.min.js"></script>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- FILE CSS CHUNG DỰ ÁN -->
+    <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        .admin-wrapper {
+            padding-top: 120px;
+            padding-bottom: 80px;
+        }
+
+        .kpi-card-editorial {
+            border: 1px solid #000000;
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 0 !important;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .kpi-card-editorial:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .chart-card-editorial {
+            border: 1px solid var(--border-light, #e5e5e5);
+            background: #ffffff;
+            padding: 28px;
+            border-radius: 0 !important;
+        }
+
+        .chart-card-editorial:hover {
+            border-color: #000000;
+        }
+
+        .btn-editorial-dark {
+            background: #000000;
+            color: #ffffff;
+            border: 1px solid #000000;
+            padding: 10px 24px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            border-radius: 0 !important;
+            transition: all 0.3s ease;
+        }
+
+        .btn-editorial-dark:hover {
+            background: #333333;
+            color: #ffffff;
+        }
+    </style>
+</head>
+
+<body class="bg-white">
+
+    <!-- CON TRỎ CHUỘT THỜI TRANG XA XỈ -->
+    <div class="custom-cursor" id="customCursor"></div>
+
+    <!-- LỚP PHỦ NỀN MỜ KHI MỞ DRAWER -->
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeAllDrawers()"></div>
+
+    <!-- ==================== HEADER NAVBAR (LOUIS VUITTON STYLE) ==================== -->
+    <header class="lv-header-bar scrolled" id="lv-header">
+        <div class="d-flex align-items-center gap-4">
+            <button class="nav-btn" type="button" onclick="openMenuDrawer()">
+                <i class="fa-solid fa-bars me-2"></i> Menu Quản Trị
+            </button>
+            <a href="admin-products.html" class="nav-btn d-none d-md-inline-flex">
+                <i class="fa-solid fa-boxes-stacked me-2"></i> Quản Lý Sản Phẩm
+            </a>
+            <a href="home.html" class="nav-btn d-none d-md-inline-flex" title="Về trang cửa hàng">
+                <i class="fa-solid fa-store me-2"></i> Trang Shop
+            </a>
+        </div>
+
+        <a href="admin-dashboard.html" class="lv-brand-logo">
+            REFASH <span>Admin</span>
+        </a>
+
+        <div class="d-flex align-items-center gap-4">
+            <a href="admin-orders.html" class="nav-link-icon d-none d-md-inline-block">Đơn Hàng</a>
+            <a href="profile.html" class="nav-link-icon" title="Tài khoản">
+                <i class="fa-regular fa-user fs-6"></i>
+            </a>
+        </div>
+    </header>
+
+    <!-- ==================== MENU DRAWER NỀN TRẮNG ==================== -->
+    <div class="custom-menu-drawer" id="customMenuDrawer">
+        <div class="lv-drawer-header d-flex justify-content-between align-items-center">
+            <a href="home.html" class="text-dark text-decoration-none fs-6 fw-bold tracking-widest text-uppercase">
+                REFASH <span class="serif-accent text-muted fw-normal italic ms-1">Admin Studio</span>
+            </a>
+            <button class="btn-drawer-close" onclick="closeAllDrawers()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="lv-drawer-body">
+            <!-- CỔNG QUẢN TRỊ ADMIN -->
+            <div class="drawer-section-title">QUẢN TRỊ HỆ THỐNG</div>
+            <ul class="drawer-menu-list">
+                <li><a href="admin-dashboard.html" class="fw-bold text-dark">Báo Cáo & Phân Tích</a></li>
+                <li><a href="admin-products.html">Quản Lý Sản Phẩm</a></li>
+                <li><a href="admin-orders.html">Quản Lý Đơn Hàng</a></li>
+                <li><a href="shipper-orders.html">Cổng Vận Chuyển Shipper</a></li>
+            </ul>
+
+            <!-- ĐIỀU HÀNH SHOP -->
+            <div class="drawer-section-title">ĐIỀU HÀNH CỬA HÀNG</div>
+            <ul class="drawer-menu-list">
+                <li><a href="home.html">Về Trang Chủ Shop</a></li>
+                <li><a href="outfit.html">Gợi Ý Phối Đồ AI</a></li>
+                <li><a href="profile.html" id="drawer-username-link">Tài Khoản Cá Nhân</a></li>
+            </ul>
+
+            <!-- ĐĂNG XUẤT -->
+            <div class="pt-4 border-top border-light-subtle">
+                <a href="#" onclick="logoutUser()"
+                    class="text-muted text-decoration-none fs-9 text-uppercase tracking-widest fw-semibold">
+                    Đăng Xuất
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-4" style="z-index: 1090;">
+        <div id="liveToast" class="toast align-items-center border-0 toast-editorial bg-dark text-white rounded-0"
+            role="alert">
+            <div class="d-flex">
+                <div class="toast-body fw-medium fs-7" id="toast-message"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD CONTAINER -->
+    <main class="container admin-wrapper">
+        <div
+            class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-5 pb-3 border-bottom border-dark gap-3">
+            <div>
+                <span class="text-uppercase text-muted fs-8 fw-semibold tracking-widest d-block mb-1">EXECUTIVE ANALYTICS</span>
+                <h3 class="fw-bold text-dark text-uppercase tracking-wider fs-4 mb-1">DASHBOARD THỐNG KÊ SYSTEM</h3>
+                <p class="text-muted fs-8 text-uppercase tracking-wide mb-0">Trực quan hóa dữ liệu khách hàng, tương tác AI & Doanh số E-commerce</p>
+            </div>
+            <button class="btn-editorial-dark" onclick="loadDashboardStats()">
+                <i class="fa-solid fa-arrows-rotate me-2"></i> LÀM MỚI DỮ LIỆU
+            </button>
+        </div>
+
+        <!-- THẺ KPI TỔNG QUAN -->
+        <div class="row g-4 mb-5">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="kpi-card-editorial">
+                    <span class="text-muted fs-9 fw-bold text-uppercase tracking-widest d-block mb-2">TỔNG SẢN PHẨM</span>
+                    <h2 class="fw-bold my-1 text-dark fs-3" id="kpi-products">0</h2>
+                    <span class="text-dark fs-9 text-uppercase tracking-wider fw-semibold"><i class="fa-solid fa-box me-1"></i>Đang kinh doanh</span>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="kpi-card-editorial">
+                    <span class="text-muted fs-9 fw-bold text-uppercase tracking-widest d-block mb-2">KHÁCH HÀNG KHẢO SÁT</span>
+                    <h2 class="fw-bold my-1 text-dark fs-3" id="kpi-users">0</h2>
+                    <span class="text-dark fs-9 text-uppercase tracking-wider fw-semibold"><i class="fa-solid fa-user-check me-1"></i>Profile Vóc dáng/Da</span>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="kpi-card-editorial">
+                    <span class="text-muted fs-9 fw-bold text-uppercase tracking-widest d-block mb-2">TƯƠNG TÁC AI SYSTEM</span>
+                    <h2 class="fw-bold my-1 text-dark fs-3" id="kpi-interactions">0</h2>
+                    <span class="text-dark fs-9 text-uppercase tracking-wider fw-semibold"><i class="fa-solid fa-bolt me-1"></i>Xem / Thích / Lưu</span>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="kpi-card-editorial">
+                    <span class="text-muted fs-9 fw-bold text-uppercase tracking-widest d-block mb-2">TỔNG DOANH THU</span>
+                    <h2 class="fw-bold my-1 text-dark fs-3" id="kpi-revenue">0 ₫</h2>
+                    <span class="text-dark fs-9 text-uppercase tracking-wider fw-semibold"><i class="fa-solid fa-arrow-trend-up me-1"></i>Tăng trưởng tích cực</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- KHỐI BIỂU ĐỒ 1: TOP SẢN PHẨM & TĂNG TRƯỜNG DOANH THU -->
+        <div class="row g-4 mb-4">
+            <!-- BIỂU ĐỒ TOP SẢN PHẨM (BAR CHART) -->
+            <div class="col-12 col-lg-7">
+                <div class="chart-card-editorial h-100">
+                    <h5 class="fw-bold text-uppercase fs-7 tracking-wider mb-4 text-dark"><i class="fa-solid fa-fire me-2"></i>Top Sản Phẩm Tương Tác Nhiều Nhất</h5>
+                    <div style="position: relative; height: 320px;">
+                        <canvas id="topProductsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BIỂU ĐỒ PHÂN BỐ VÓC DÁNG (DOUGHNUT CHART) -->
+            <div class="col-12 col-lg-5">
+                <div class="chart-card-editorial h-100">
+                    <h5 class="fw-bold text-uppercase fs-7 tracking-wider mb-4 text-dark"><i class="fa-solid fa-person me-2"></i>Phân Bố Vóc Dáng Khách Hàng</h5>
+                    <div style="position: relative; height: 320px;" class="d-flex align-items-center justify-content-center">
+                        <canvas id="bodyShapeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KHỐI BIỂU ĐỒ 2: DOANH THU THÁNG & TÔNG DA -->
+        <div class="row g-4">
+            <!-- BIỂU ĐỒ DOANH THU & ĐƠN HÀNG (COMBO CHART) -->
+            <div class="col-12 col-lg-8">
+                <div class="chart-card-editorial h-100">
+                    <h5 class="fw-bold text-uppercase fs-7 tracking-wider mb-4 text-dark"><i class="fa-solid fa-chart-line me-2"></i>Tăng Trưởng Doanh Thu & Đơn Hàng</h5>
+                    <div style="position: relative; height: 320px;">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BIỂU ĐỒ TÔNG DA KHÁCH HÀNG (PIE CHART) -->
+            <div class="col-12 col-lg-4">
+                <div class="chart-card-editorial h-100">
+                    <h5 class="fw-bold text-uppercase fs-7 tracking-wider mb-4 text-dark"><i class="fa-solid fa-palette me-2"></i>Phân Bố Sắc Tố Da</h5>
+                    <div style="position: relative; height: 320px;" class="d-flex align-items-center justify-content-center">
+                        <canvas id="skinToneChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="text-center py-4 mt-5 border-top border-dark-subtle">
+        <span class="fs-9 text-muted text-uppercase tracking-widest">
+            © 2026 REFASH ADMIN STUDIO — HỆ THỐNG QUẢN TRỊ DỮ LIỆU CỬA HÀNG
+        </span>
+    </footer>
+
+    <script>
+        let topChart, bodyChart, revenueChart, skinChart;
+        let currentUser = null;
+
+        function openMenuDrawer() {
+            closeAllDrawers();
+            document.getElementById('customMenuDrawer').classList.add('open');
+            document.getElementById('drawerBackdrop').classList.add('show');
+        }
+
+        function closeAllDrawers() {
+            const menuDrawer = document.getElementById('customMenuDrawer');
+            const backdrop = document.getElementById('drawerBackdrop');
+            if (menuDrawer) menuDrawer.classList.remove('open');
+            if (backdrop) backdrop.classList.remove('show');
+        }
+
+        const cursor = document.getElementById('customCursor');
+        if (cursor) {
+            document.addEventListener('mousemove', (e) => {
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+            });
+        }
+
+        // HÀM SHOW TOAST AN TOÀN - CHỐNG LỖI REFERENCEERROR: BOOTSTRAP IS NOT DEFINED
+        function showToast(msg) {
+            const toastEl = document.getElementById('liveToast');
+            const toastMsg = document.getElementById('toast-message');
+            if (!toastEl || !toastMsg) return;
+
+            toastMsg.innerText = msg;
+            if (typeof bootstrap !== 'undefined' && bootstrap.Toast) {
+                bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 2200 }).show();
+            } else {
+                toastEl.classList.add('show');
+                setTimeout(() => toastEl.classList.remove('show'), 2200);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const userStr = localStorage.getItem('currentUser') || localStorage.getItem('user');
+            if (userStr) {
+                try {
+                    currentUser = JSON.parse(userStr);
+                    const username = (currentUser.username || 'ADMIN').toUpperCase();
+                    const drawerUsernameEl = document.getElementById('drawer-username-link');
+                    if (drawerUsernameEl) drawerUsernameEl.innerText = `TÀI KHOẢN (${username})`;
+                } catch (e) { }
+            }
+
+            loadDashboardStats();
+        });
+
+        // HÀM GỌI API LẤY THỐNG KÊ REAL-TIME DỰA TRÊN DATABASE SQL
+        async function loadDashboardStats() {
+            try {
+                const res = await fetch('http://127.0.0.1:8000/api/products/admin/stats/');
+                if (!res.ok) {
+                    throw new Error(`HTTP status ${res.status}`);
+                }
+                
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    // Cập nhật 4 thẻ KPI
+                    document.getElementById('kpi-products').innerText = data.kpis.total_products || 0;
+                    document.getElementById('kpi-users').innerText = data.kpis.total_users || 0;
+                    document.getElementById('kpi-interactions').innerText = data.kpis.total_interactions || 0;
+                    document.getElementById('kpi-revenue').innerText = (data.kpis.total_revenue || 0).toLocaleString('vi-VN') + ' ₫';
+
+                    // Vẽ 4 biểu đồ với bảng màu phân tách rõ ràng
+                    renderTopProductsChart(data.top_products || []);
+                    renderBodyShapeChart(data.body_distribution || {});
+                    renderRevenueChart(data.revenue_data || { months: [], revenue: [], orders: [] });
+                    renderSkinToneChart(data.skin_distribution || {});
+                } else {
+                    showToast('Không thể lấy dữ liệu thống kê từ máy chủ!');
+                }
+            } catch (err) {
+                console.error('Lỗi khi tải thống kê:', err);
+                showToast('Chưa kết nối được tới Backend Django (Hãy bật python manage.py runserver)!');
+            }
+        }
+
+        // 1. BIỂU ĐỒ TOP SẢN PHẨM TƯƠNG TÁC (TÁCH RÕ MÀU XEM / THÍCH / LƯU)
+        function renderTopProductsChart(products) {
+            const ctx = document.getElementById('topProductsChart').getContext('2d');
+            if (topChart) topChart.destroy();
+
+            topChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: products.map(p => p.name),
+                    datasets: [
+                        {
+                            label: 'Lượt Xem',
+                            data: products.map(p => p.views),
+                            backgroundColor: '#D4AF37', // Vàng Hoàng Gia Champagne
+                            borderColor: '#B89028',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Yêu Thích',
+                            data: products.map(p => p.likes),
+                            backgroundColor: '#E06D53', // Đỏ Rose Gold
+                            borderColor: '#C5523A',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Lưu Món Đồ',
+                            data: products.map(p => p.saves),
+                            backgroundColor: '#2B3A4A', // Xanh Đen Slate Obsidian
+                            borderColor: '#1C2733',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: { mode: 'index', intersect: false }
+                    },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#f0f0f0' } }
+                    }
+                }
+            });
+        }
+
+        // 2. BIỂU ĐỒ PHÂN BỐ VÓC DÁNG KHÁCH HÀNG (ĐA SẮC LUXURY PALETTE)
+        function renderBodyShapeChart(bodyData) {
+            const ctx = document.getElementById('bodyShapeChart').getContext('2d');
+            if (bodyChart) bodyChart.destroy();
+
+            bodyChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(bodyData),
+                    datasets: [{
+                        data: Object.values(bodyData),
+                        backgroundColor: [
+                            '#D4AF37', // Đồng hồ cát - Vàng Champagne
+                            '#2C3E50', // Thước kẻ - Xanh Đen Slate
+                            '#E06D53', // Quả lê - Đỏ Cam Rose Gold
+                            '#16A085', // Tam giác ngược - Xanh Ngọc Emerald
+                            '#8E44AD'  // Quả táo - Tím Hoàng Gia
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        // 3. BIỂU ĐỒ DOANH THU & ĐƠN HÀNG THÁNG (COMBO BAR + ACCENT LINE)
+        function renderRevenueChart(revData) {
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            if (revenueChart) revenueChart.destroy();
+
+            revenueChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: revData.months,
+                    datasets: [
+                        {
+                            label: 'Doanh Thu (₫)',
+                            data: revData.revenue,
+                            backgroundColor: 'rgba(26, 26, 26, 0.85)',
+                            borderColor: '#1a1a1a',
+                            borderWidth: 1,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Số Đơn Hàng',
+                            data: revData.orders,
+                            type: 'line',
+                            borderColor: '#D4AF37', // Đường Line Vàng Hoàng Gia
+                            backgroundColor: '#D4AF37',
+                            borderWidth: 3,
+                            pointRadius: 5,
+                            pointHoverRadius: 7,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            ticks: {
+                                callback: function (value) {
+                                    return value.toLocaleString('vi-VN') + ' ₫';
+                                }
+                            },
+                            grid: { color: '#f0f0f0' }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            ticks: { precision: 0 },
+                            grid: { drawOnChartArea: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 4. BIỂU ĐỒ PHÂN BỐ SẮC TỐ DA (TÔNG NUDE / BRONZE RÕ RÀNG)
+        function renderSkinToneChart(skinData) {
+            const ctx = document.getElementById('skinToneChart').getContext('2d');
+            if (skinChart) skinChart.destroy();
+
+            skinChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(skinData),
+                    datasets: [{
+                        data: Object.values(skinData),
+                        backgroundColor: [
+                            '#F5D6B6', // Da sáng - Nude Kem
+                            '#C68B59', // Da trung tính - Nâu Ấm Bronze
+                            '#5C3A21'  // Da ngăm - Nâu Đậm Espresso
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        function logoutUser() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+
+</html>

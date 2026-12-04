@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Đơn Hàng - REFASH Admin Workspace</title>
+    <link rel="shortcut icon" href="#">
+
+    <!-- Bootstrap 5 CSS & FontAwesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- BOOTSTRAP 5 JS (NHÚNG TRONG HEAD ĐỂ TRÁNH LỖI NẠP TRANG) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+    <!-- FILE CSS CHUNG DỰ ÁN -->
+    <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        .admin-wrapper {
+            padding-top: 120px;
+            padding-bottom: 80px;
+        }
+
+        .drawer-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1040;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .drawer-backdrop.show {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .order-card-editorial {
+            border: 1px solid #000000;
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 0 !important;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .order-card-editorial:hover {
+            box-shadow: 0 10px 28px rgba(0,0,0,0.06);
+        }
+
+        .order-item-img {
+            width: 60px;
+            height: 80px;
+            object-fit: cover;
+            border: 1px solid #000000;
+            background-color: #f8f8f8;
+            flex-shrink: 0;
+        }
+
+        .btn-editorial-dark {
+            background: #000000;
+            color: #ffffff;
+            border: 1px solid #000000;
+            padding: 8px 18px;
+            font-size: 0.725rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            border-radius: 0 !important;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .btn-editorial-dark:hover {
+            background: #333333;
+            color: #ffffff;
+        }
+
+        .btn-editorial-outline {
+            background: transparent;
+            color: #000000;
+            border: 1px solid #000000;
+            padding: 8px 18px;
+            font-size: 0.725rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            border-radius: 0 !important;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .btn-editorial-outline:hover {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .form-control, .form-select {
+            border-radius: 0 !important;
+            border-color: #000000;
+            font-size: 0.825rem;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #000000;
+            box-shadow: none;
+        }
+
+        /* EDITORIAL MINIMALIST STATUS BADGES */
+        .status-badge {
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            padding: 6px 12px;
+            text-transform: uppercase;
+            font-weight: 600;
+            border-radius: 0 !important;
+            display: inline-block;
+        }
+
+        .badge-ChoXacNhan { background-color: #f8f9fa; color: #212529; border: 1px solid #ced4da; }
+        .badge-DaThanhToan { background-color: #212529; color: #ffffff; }
+        .badge-DangGiao { background-color: #ffffff; color: #212529; border: 1px solid #212529; }
+        .badge-DaGiao { background-color: #e9ecef; color: #212529; border: 1px solid #adb5bd; }
+        .badge-GiaoThatBai { background-color: #ffffff; color: #dc3545; border: 1px solid #dc3545; }
+        .badge-HoanThanh { background-color: #000000; color: #ffffff; }
+        .badge-DaHuy { background-color: #f8d7da; color: #842029; border: 1px solid #f5c2c7; }
+
+        .fs-8 { font-size: 0.8rem; }
+        .fs-9 { font-size: 0.725rem; }
+    </style>
+</head>
+<body class="bg-white text-dark">
+
+    <!-- CON TRỎ CHUỘT THỜI TRANG -->
+    <div class="custom-cursor" id="customCursor"></div>
+
+    <!-- LỚP PHỦ NỀN MỜ KHI MỞ DRAWER -->
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeAllDrawers()"></div>
+
+    <!-- ==================== HEADER NAVBAR QUẢN TRỊ ==================== -->
+    <header class="lv-header-bar scrolled" id="lv-header">
+        <div class="d-flex align-items-center gap-4">
+            <button class="nav-btn" type="button" onclick="openMenuDrawer()">
+                <i class="fa-solid fa-bars me-2"></i> Menu Quản Trị
+            </button>
+            <a href="admin-dashboard.html" class="nav-btn d-none d-md-inline-flex text-decoration-none">
+                <i class="fa-solid fa-chart-pie me-2"></i> Báo Cáo
+            </a>
+            <a href="home.html" class="nav-btn d-none d-md-inline-flex text-decoration-none" title="Trở về cửa hàng">
+                <i class="fa-solid fa-store me-2"></i> Trang Shop
+            </a>
+        </div>
+
+        <a href="admin-products.html" class="lv-brand-logo">
+            REFASH <span>Admin Workspace</span>
+        </a>
+
+        <div class="d-flex align-items-center gap-4">
+            <a href="admin-products.html" class="nav-link-icon d-none d-md-inline-block text-decoration-none">Sản Phẩm</a>
+            <a href="admin-orders.html" class="nav-link-icon d-none d-md-inline-block text-decoration-none">Đơn Hàng</a>
+            <a href="shipper-orders.html" class="nav-link-icon d-none d-lg-inline-block text-decoration-none">Cổng Shipper</a>
+            <a href="profile.html" class="nav-link-icon text-decoration-none" title="Tài khoản">
+                <i class="fa-regular fa-user fs-6"></i>
+            </a>
+        </div>
+    </header>
+
+    <!-- ==================== MENU DRAWER QUẢN TRỊ ==================== -->
+    <div class="custom-menu-drawer" id="customMenuDrawer">
+        <div class="lv-drawer-header d-flex justify-content-between align-items-center">
+            <a href="home.html" class="text-dark text-decoration-none fs-6 fw-bold tracking-widest text-uppercase">
+                REFASH <span class="serif-accent text-muted fw-normal italic ms-1">Admin Studio</span>
+            </a>
+            <button class="btn-drawer-close" onclick="closeAllDrawers()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="lv-drawer-body">
+            <div class="drawer-section-title">QUẢN TRỊ HỆ THỐNG</div>
+            <ul class="drawer-menu-list">
+                <li><a href="admin-dashboard.html">Báo Cáo & Phân Tích</a></li>
+                <li><a href="admin-products.html">Quản Lý Sản Phẩm</a></li>
+                <li><a href="admin-orders.html" class="fw-bold text-dark">Quản Lý Đơn Hàng</a></li>
+                <li><a href="shipper-orders.html">Cổng Vận Chuyển Shipper</a></li>
+            </ul>
+
+            <div class="drawer-section-title">ĐIỀU HÀNH CỬA HÀNG</div>
+            <ul class="drawer-menu-list">
+                <li><a href="home.html">Về Trang Chủ Shop</a></li>
+                <li><a href="outfit.html">Gợi Ý Phối Đồ AI</a></li>
+                <li><a href="profile.html" id="drawer-username-link">Tài Khoản Cá Nhân</a></li>
+            </ul>
+
+            <div class="pt-4 border-top border-light-subtle">
+                <a href="#" onclick="logoutUser()" class="text-muted text-decoration-none fs-9 text-uppercase tracking-widest fw-semibold">
+                    Đăng Xuất
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-4" style="z-index: 1090;">
+        <div id="liveToast" class="toast align-items-center border-0 toast-editorial bg-dark text-white rounded-0" role="alert">
+            <div class="d-flex">
+                <div class="toast-body fw-medium fs-7" id="toast-message"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <main class="container admin-wrapper">
+        <!-- TITLE BAR -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center border-bottom border-dark pb-3 mb-4 gap-3">
+            <div>
+                <span class="text-uppercase fs-9 text-muted tracking-widest fw-semibold">Order Management System</span>
+                <h2 class="fw-bold text-uppercase fs-3 mt-1 mb-0 tracking-tight">QUẢN LÝ ĐƠN HÀNG HỆ THỐNG</h2>
+            </div>
+            <button class="btn-editorial-outline" onclick="loadAllOrders()">
+                <i class="fa-solid fa-rotate me-1"></i> Làm mới dữ liệu
+            </button>
+        </div>
+
+        <!-- BỘ LỌC ĐƠN HÀNG EDITORIAL -->
+        <div class="p-3 border border-dark mb-4 bg-white">
+            <div class="row g-2 align-items-end">
+                <div class="col-12 col-md-5">
+                    <label class="form-label fs-9 text-muted fw-bold text-uppercase mb-1">Từ khóa / Mã ĐH / Khách hàng</label>
+                    <input type="text" id="order-search-input" class="form-control" placeholder="Tìm mã đơn, tên hoặc số điện thoại...">
+                </div>
+                <div class="col-12 col-md-4">
+                    <label class="form-label fs-9 text-muted fw-bold text-uppercase mb-1">Trạng thái đơn hàng</label>
+                    <select id="order-status-filter" class="form-select">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="ChoXacNhan">Chờ xác nhận</option>
+                        <option value="DaThanhToan">Đã thanh toán</option>
+                        <option value="DangGiao">Đang giao hàng (Shipper)</option>
+                        <option value="DaGiao">Shipper đã giao</option>
+                        <option value="HoanThanh">Hoàn thành</option>
+                        <option value="DaHuy">Đã hủy</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-3">
+                    <button type="button" class="btn-editorial-outline w-100 py-2" onclick="resetOrderFilters()">
+                        <i class="fa-solid fa-rotate-left me-1"></i> Đặt lại
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ORDER LIST CONTAINER -->
+        <div id="admin-orders-container" class="d-flex flex-column gap-4">
+            <div class="text-center py-5 text-muted fs-8 text-uppercase tracking-wider">
+                <div class="spinner-border spinner-border-sm me-2 text-dark"></div>
+                Đang nạp dữ liệu đơn hàng...
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER ADMIN MINIMALIST -->
+    <footer class="text-center py-4 mt-5 border-top border-dark-subtle">
+        <span class="fs-9 text-muted text-uppercase tracking-widest">
+            © 2026 REFASH ADMIN STUDIO — HỆ THỐNG QUẢN TRỊ DỮ LIỆU CỬA HÀNG
+        </span>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        let globalOrders = [];
+
+        const statusTextMap = {
+            'ChoXacNhan': 'Chờ xác nhận',
+            'DaThanhToan': 'Đã thanh toán',
+            'DangGiao': 'Đã chuyển Shipper',
+            'DaGiao': 'Shipper đã giao',
+            'GiaoThatBai': 'Giao thất bại',
+            'HoanThanh': 'Hoàn thành',
+            'DaHuy': 'Đã hủy'
+        };
+
+        function openMenuDrawer() {
+            closeAllDrawers();
+            document.getElementById('customMenuDrawer').classList.add('open');
+            document.getElementById('drawerBackdrop').classList.add('show');
+        }
+
+        function closeAllDrawers() {
+            const menuDrawer = document.getElementById('customMenuDrawer');
+            const backdrop = document.getElementById('drawerBackdrop');
+            if (menuDrawer) menuDrawer.classList.remove('open');
+            if (backdrop) backdrop.classList.remove('show');
+        }
+
+        const cursor = document.getElementById('customCursor');
+        if (cursor) {
+            document.addEventListener('mousemove', (e) => {
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+            });
+        }
+
+        function showToast(message, type = 'success') {
+            const toastEl = document.getElementById('liveToast');
+            const toastMsg = document.getElementById('toast-message');
+            if (!toastEl || !toastMsg) return;
+
+            toastMsg.innerText = message;
+            toastEl.className = `toast align-items-center text-white border-0 rounded-0 bg-${type === 'success' ? 'dark' : 'danger'}`;
+
+            try {
+                if (window.bootstrap && bootstrap.Toast) {
+                    bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 2800 }).show();
+                } else {
+                    toastEl.classList.add('show');
+                    setTimeout(() => toastEl.classList.remove('show'), 2800);
+                }
+            } catch(e) {}
+        }
+
+        // =========================================================================
+        // HÀM ĐỌC HÌNH ẢNH SẢN PHẨM TRONG ĐƠN HÀNG - SỬA TRIỆT ĐỂ LỖI HÌNH ẢNH MẤT
+        // =========================================================================
+        function getItemImage(item) {
+            if (!item) return 'https://via.placeholder.com/60x80?text=No+Img';
+            
+            let rawImg = item.image || item.duong_dan || item.image_url || item.hinh_anh || '';
+            if (!rawImg && item.san_pham) {
+                rawImg = item.san_pham.image || item.san_pham.duong_dan || item.san_pham.image_url || '';
+            }
+            if (!rawImg && Array.isArray(item.images) && item.images.length > 0) {
+                const imgObj = item.images[0];
+                rawImg = imgObj.duong_dan || imgObj.image_url || imgObj.image || '';
+            }
+
+            if (!rawImg || typeof rawImg !== 'string' || !rawImg.trim()) {
+                return 'https://via.placeholder.com/60x80?text=No+Img';
+            }
+
+            // TỰ ĐỘNG CHUYỂN ĐƯỜNG DẪN TƯƠNG ĐỐI VỀ PORT 8000 CỦA DJANGO BACKEND
+            if (!rawImg.startsWith('http://') && !rawImg.startsWith('https://')) {
+                const cleanPath = rawImg.startsWith('/') ? rawImg : '/' + rawImg;
+                return `http://127.0.0.1:8000${cleanPath}`;
+            }
+
+            return rawImg;
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const userStr = localStorage.getItem('currentUser') || localStorage.getItem('user');
+            let user = userStr ? JSON.parse(userStr) : null;
+            const usernameStr = user ? (user.username || 'ADMIN').toUpperCase() : 'ADMIN';
+            const drawerUsernameEl = document.getElementById('drawer-username-link');
+            if (drawerUsernameEl) drawerUsernameEl.innerText = `TÀI KHOẢN (${usernameStr})`;
+
+            await loadAllOrders();
+
+            document.getElementById('order-search-input').addEventListener('input', applyOrderFilters);
+            document.getElementById('order-status-filter').addEventListener('change', applyOrderFilters);
+        });
+
+        // 1. TẢI TẤT CẢ ĐƠN HÀNG TỪ BACKEND
+        async function loadAllOrders() {
+            const container = document.getElementById('admin-orders-container');
+            try {
+                const res = await fetch('http://127.0.0.1:8000/api/products/orders/all/');
+                const result = await res.json();
+
+                if (res.ok && result.status === 'success') {
+                    globalOrders = result.orders || result.data || [];
+                } else {
+                    globalOrders = [];
+                }
+
+                renderOrdersTable(globalOrders);
+            } catch (e) {
+                container.innerHTML = `<div class="border border-dark p-5 text-center bg-white text-danger text-uppercase fs-8">Không thể kết nối đến máy chủ Django API!</div>`;
+            }
+        }
+
+        // 2. HIỂN THỊ DANH SÁCH ĐƠN HÀNG EDITORIAL
+        function renderOrdersTable(orders) {
+            const container = document.getElementById('admin-orders-container');
+            if (!orders || orders.length === 0) {
+                container.innerHTML = `
+                    <div class="border border-dark p-5 text-center bg-white text-muted fs-8 text-uppercase tracking-wider">
+                        Không tìm thấy dữ liệu đơn hàng trong hệ thống.
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = orders.map(o => {
+                const rawId = o.raw_id || o.id || o.ma_dh || o.ma_don_hang;
+                const orderCode = o.ma_dh || o.ma_don_hang || `RF-${rawId}`;
+                const createdAt = o.ngay_tao || o.created_at || 'Vừa xong';
+                const customerAccount = o.username || o.user_name || o.khach_hang || 'Guest';
+                const receiverName = o.ho_ten || o.receiver_name || customerAccount;
+                const receiverPhone = o.so_dien_thoai || o.phone || '';
+                const receiverAddr = o.dia_chi || o.address || 'Chưa có địa chỉ';
+                const payMethod = o.phuong_thuc || o.phuong_thuc_tt || 'COD';
+                const totalAmount = Number(o.tong_tien ?? o.total_amount ?? o.total ?? 0);
+                const currentStatus = o.trang_thai || 'ChoXacNhan';
+
+                const items = o.items || o.chi_tiet || [];
+                const itemsHtml = items.length > 0 ? items.map(item => {
+                    const itemName = item.ten_sp || item.name || 'Sản phẩm REFASH';
+                    const itemQty = item.so_luong || item.quantity || 1;
+                    const itemPrice = Number(item.gia_ban || item.price || 0);
+                    const itemColor = item.mau_sac || item.kieu_dang || 'Mặc định';
+                    const itemSize = item.kich_co || item.size || 'Freesize';
+                    const itemImg = getItemImage(item);
+
+                    return `
+                        <div class="d-flex align-items-center justify-content-between py-2 border-bottom border-light">
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="${itemImg}" width="45" height="60" class="order-item-img" alt="${itemName}" onerror="this.src='https://via.placeholder.com/60x80?text=Loi+Anh'">
+                                <div>
+                                    <div class="fw-bold fs-8 text-uppercase tracking-wider text-dark">${itemName}</div>
+                                    <div class="text-muted fs-9">Màu: ${itemColor} | Size: ${itemSize} | Số lượng: ${itemQty}</div>
+                                </div>
+                            </div>
+                            <div class="fw-bold fs-8 text-dark">${(itemPrice * itemQty).toLocaleString('vi-VN')} ₫</div>
+                        </div>
+                    `;
+                }).join('') : `<div class="text-muted fs-9 py-2">Chi tiết món hàng đang được nạp...</div>`;
+
+                return `
+                    <div class="order-card-editorial">
+                        <!-- HEADING ĐƠN HÀNG -->
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center border-bottom border-dark pb-3 mb-3 gap-2">
+                            <div>
+                                <span class="fw-bold fs-6 text-uppercase me-2 text-dark font-monospace">${orderCode}</span>
+                                <span class="text-muted fs-8">| Ngày tạo: ${createdAt}</span>
+                                <span class="text-muted fs-8 ms-2">| Khách: <strong>${customerAccount}</strong></span>
+                            </div>
+                            <div>
+                                <span class="status-badge badge-${currentStatus}">
+                                    ${statusTextMap[currentStatus] || currentStatus}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- MÓN HÀNG LIST -->
+                        <div class="d-flex flex-column gap-2 mb-3 border-bottom pb-3">
+                            ${itemsHtml}
+                        </div>
+
+                        <!-- THÔNG TIN GIAO HÀNG & THAO TÁC ADMIN -->
+                        <div class="row g-3 align-items-end">
+                            <div class="col-12 col-md-7 fs-8 text-muted">
+                                <div class="mb-1"><strong class="text-dark text-uppercase">Người nhận:</strong> ${receiverName} (${receiverPhone})</div>
+                                <div class="mb-1"><strong class="text-dark text-uppercase">Địa chỉ:</strong> ${receiverAddr}</div>
+                                <div><strong class="text-dark text-uppercase">Thanh toán:</strong> ${payMethod} — <span class="fw-bold text-dark fs-7">${totalAmount.toLocaleString('vi-VN')} ₫</span></div>
+                            </div>
+
+                            <div class="col-12 col-md-5 text-md-end">
+                                <label class="form-label fs-9 text-uppercase text-muted fw-bold d-block mb-1 tracking-wider">BÀN GIAO & ĐỔI TRẠNG THÁI:</label>
+                                <div class="d-flex gap-2 justify-content-md-end">
+                                    <select id="select-status-${rawId}" class="form-select form-select-sm rounded-0 fs-8 w-auto border-dark">
+                                        <option value="ChoXacNhan" ${currentStatus === 'ChoXacNhan' ? 'selected' : ''}>Chờ xác nhận</option>
+                                        <option value="DaThanhToan" ${currentStatus === 'DaThanhToan' ? 'selected' : ''}>Đã thanh toán</option>
+                                        <option value="DangGiao" ${currentStatus === 'DangGiao' ? 'selected' : ''}>Bàn giao Shipper (Đang giao)</option>
+                                        <option value="DaGiao" ${currentStatus === 'DaGiao' ? 'selected' : ''}>Shipper đã giao</option>
+                                        <option value="HoanThanh" ${currentStatus === 'HoanThanh' ? 'selected' : ''}>Hoàn thành đơn</option>
+                                        <option value="DaHuy" ${currentStatus === 'DaHuy' ? 'selected' : ''}>Hủy đơn hàng</option>
+                                    </select>
+                                    <button class="btn-editorial-dark" onclick="updateOrderStatus(${rawId})">
+                                        LƯU
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 3. BỘ LỌC ĐƠN HÀNG
+        function applyOrderFilters() {
+            const keyword = document.getElementById('order-search-input').value.toLowerCase().trim();
+            const selectedStatus = document.getElementById('order-status-filter').value;
+
+            let filtered = globalOrders.filter(o => {
+                const rawId = String(o.raw_id || o.id || o.ma_dh || '');
+                const code = (o.ma_dh || o.ma_don_hang || '').toLowerCase();
+                const name = (o.ho_ten || o.user_name || o.username || '').toLowerCase();
+                const phone = String(o.so_dien_thoai || o.phone || '');
+                const status = o.trang_thai || '';
+
+                if (keyword && !code.includes(keyword) && !name.includes(keyword) && !phone.includes(keyword) && !rawId.includes(keyword)) {
+                    return false;
+                }
+
+                if (selectedStatus && status.toLowerCase() !== selectedStatus.toLowerCase()) {
+                    return false;
+                }
+
+                return true;
+            });
+
+            renderOrdersTable(filtered);
+        }
+
+        function resetOrderFilters() {
+            document.getElementById('order-search-input').value = '';
+            document.getElementById('order-status-filter').value = '';
+            renderOrdersTable(globalOrders);
+        }
+
+        // 4. CẬP NHẬT TRẠNG THÁI ĐƠN HÀNG VỀ DJANGO BACKEND
+        async function updateOrderStatus(orderId) {
+            const selectEl = document.getElementById(`select-status-${orderId}`);
+            if (!selectEl) return;
+            const newStatus = selectEl.value;
+
+            try {
+                const res = await fetch('http://127.0.0.1:8000/api/products/orders/admin-update-status/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ order_id: orderId, trang_thai: newStatus })
+                });
+
+                const result = await res.json();
+                if (res.ok && result.status === 'success') {
+                    showToast(result.message || 'Cập nhật trạng thái đơn hàng thành công!');
+                    await loadAllOrders();
+                } else {
+                    showToast(result.message || 'Thao tác thất bại!', 'danger');
+                }
+            } catch (e) {
+                showToast('Không thể kết nối đến máy chủ Django!', 'danger');
+            }
+        }
+
+        function logoutUser() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

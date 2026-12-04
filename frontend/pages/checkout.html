@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh Toán - REFASH Studio</title>
+    <link rel="shortcut icon" href="#">
+
+    <!-- Bootstrap 5 CSS & FontAwesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- FILE CSS CHUNG DỰ ÁN -->
+    <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .payment-option { transition: all 0.2s ease-in-out; }
+        .payment-option:hover { border-color: #000000 !important; }
+        .cursor-pointer { cursor: pointer; }
+        .style-otp-box { letter-spacing: 6px; font-size: 1.25rem; text-align: center; }
+        .product-checkout-img { width: 45px; height: 60px; object-fit: cover; border: 1px solid #e5e5e5; }
+        .fs-8 { font-size: 0.8rem; }
+        .fs-9 { font-size: 0.725rem; }
+    </style>
+</head>
+
+<body class="bg-light">
+
+    <!-- CON TRỎ CHUỘT THỜI TRANG -->
+    <div class="custom-cursor" id="customCursor"></div>
+
+    <!-- HEADER MINIMALIST -->
+    <header class="bg-white border-bottom py-3 sticky-top shadow-sm">
+        <div class="container d-flex align-items-center justify-content-between">
+            <a href="home.html"
+                class="brand-logo-editorial text-dark text-decoration-none fs-4 fw-bold text-uppercase tracking-widest">
+                REFASH <span class="serif-accent fw-normal text-muted italic">Studio</span>
+            </a>
+            <a href="cart.html" class="text-dark text-decoration-none fs-7 fw-semibold text-uppercase">
+                <i class="fa-solid fa-arrow-left me-1"></i> Quay lại giỏ hàng
+            </a>
+        </div>
+    </header>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-4" style="z-index: 1090;">
+        <div id="liveToast" class="toast align-items-center border-0 toast-editorial bg-dark text-white rounded-0" role="alert">
+            <div class="d-flex">
+                <div class="toast-body fw-medium fs-7" id="toast-message"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <main class="container my-5">
+        <div class="text-center mb-5">
+            <span class="text-uppercase fs-9 text-muted tracking-widest fw-bold">CHECKOUT PROCESS</span>
+            <h2 class="fw-bold text-uppercase fs-3 mt-1">XÁC NHẬN & THANH TOÁN</h2>
+        </div>
+
+        <div class="row g-4">
+            <!-- CỘT THÔNG TIN VÀ PHƯƠNG THỨC THANH TOÁN -->
+            <div class="col-12 col-lg-7">
+                <!-- FORM THÔNG TIN NHẬN HÀNG -->
+                <div class="card border-0 shadow-sm p-4 rounded-0 mb-4 bg-white">
+                    <h5 class="fw-bold text-uppercase fs-6 pb-2 border-bottom mb-3">1. Thông tin nhận hàng</h5>
+                    <form id="form-checkout" onsubmit="event.preventDefault(); processOrder();">
+                        <div class="mb-3">
+                            <label class="form-label fs-8 text-muted fw-semibold text-uppercase">Họ và tên người nhận *</label>
+                            <input type="text" id="ho-ten" class="form-control rounded-0 fs-7 py-2 border-dark-subtle"
+                                placeholder="Ví dụ: Nguyễn Văn A" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fs-8 text-muted fw-semibold text-uppercase">Số điện thoại liên hệ *</label>
+                            <input type="tel" id="so-dien-thoai" class="form-control rounded-0 fs-7 py-2 border-dark-subtle"
+                                placeholder="Ví dụ: 0912345678" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fs-8 text-muted fw-semibold text-uppercase">Địa chỉ nhận hàng chi tiết *</label>
+                            <textarea id="dia-chi" class="form-control rounded-0 fs-7 border-dark-subtle" rows="3"
+                                placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành..." required></textarea>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- CHỌN PHƯƠNG THỨC THANH TOÁN -->
+                <div class="card border-0 shadow-sm p-4 rounded-0 bg-white">
+                    <h5 class="fw-bold text-uppercase fs-6 pb-2 border-bottom mb-3">2. Chọn phương thức thanh toán</h5>
+
+                    <div class="d-flex flex-column gap-3">
+                        <!-- LỰA CHỌN 1: COD -->
+                        <div class="payment-option p-3 border rounded-0 bg-light border-dark"
+                            onclick="selectPayment('COD')" id="opt-COD" style="cursor: pointer;">
+                            <div class="form-check d-flex align-items-center m-0">
+                                <input class="form-check-input me-3" type="radio" name="payment_method" id="pay-cod"
+                                    value="COD" checked>
+                                <label class="form-check-label w-100 cursor-pointer" for="pay-cod">
+                                    <div class="fw-bold text-uppercase fs-7">Thanh toán khi nhận hàng (COD)</div>
+                                    <div class="text-muted fs-8">Trả tiền mặt cho nhân viên giao hàng khi nhận được gói hàng</div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- LỰA CHỌN 2: VIETQR TEST -->
+                        <div class="payment-option p-3 border rounded-0 bg-white" onclick="selectPayment('VIETQR')"
+                            id="opt-VIETQR" style="cursor: pointer;">
+                            <div class="form-check d-flex align-items-center m-0">
+                                <input class="form-check-input me-3" type="radio" name="payment_method" id="pay-vietqr"
+                                    value="VIETQR">
+                                <label class="form-check-label w-100 cursor-pointer" for="pay-vietqr">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <div class="fw-bold text-uppercase fs-7">Chuyển khoản Ngân hàng (VietQR Gateway)</div>
+                                        <span class="badge bg-dark text-white fs-9">Mô phỏng QR</span>
+                                    </div>
+                                    <div class="text-muted fs-8">Quét mã QR tự động xác thực đơn hàng nhanh chóng</div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- LỰA CHỌN 3: THẺ ATM / VNPAY -->
+                        <div class="payment-option p-3 border rounded-0 bg-white" onclick="selectPayment('CARD')"
+                            id="opt-CARD" style="cursor: pointer;">
+                            <div class="form-check d-flex align-items-center m-0">
+                                <input class="form-check-input me-3" type="radio" name="payment_method" id="pay-card"
+                                    value="CARD">
+                                <label class="form-check-label w-100 cursor-pointer" for="pay-card">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <div class="fw-bold text-uppercase fs-7">Thẻ ATM Nội Địa / VNPay (Xác thực OTP Test)</div>
+                                        <span class="badge bg-primary text-white fs-9"><i class="fa-solid fa-credit-card me-1"></i>Thẻ ATM / OTP</span>
+                                    </div>
+                                    <div class="text-muted fs-8">Thanh toán qua thẻ Napas ngân hàng nội địa với mã OTP bảo mật</div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CỘT TÓM TẮT ĐƠN HÀNG & NÚT ĐẶT HÀNG -->
+            <div class="col-12 col-lg-5">
+                <div class="card border-0 shadow-sm p-4 rounded-0 bg-white sticky-top" style="top: 90px;">
+                    <h5 class="fw-bold text-uppercase fs-6 pb-2 border-bottom mb-3">Tóm tắt đơn hàng</h5>
+
+                    <!-- DANH SÁCH SẢN PHẨM MUA -->
+                    <div id="checkout-cart-items" class="mb-3 border-bottom pb-3" style="max-height: 280px; overflow-y: auto;">
+                        <div class="text-center py-4 text-muted fs-8">
+                            <div class="spinner-border spinner-border-sm me-2 text-dark"></div>
+                            Đang nạp danh sách món hàng...
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between fs-7 mb-2">
+                        <span class="text-muted">Tạm tính tiền hàng:</span>
+                        <span class="fw-bold" id="checkout-subtotal">0 ₫</span>
+                    </div>
+                    <div class="d-flex justify-content-between fs-7 mb-3">
+                        <span class="text-muted">Phí vận chuyển:</span>
+                        <span class="text-success fw-bold">Miễn phí</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top mb-4">
+                        <span class="fw-bold text-uppercase fs-6">TỔNG THANH TOÁN:</span>
+                        <span class="fw-bold text-dark fs-5" id="checkout-total">0 ₫</span>
+                    </div>
+
+                    <button class="btn btn-dark w-100 py-3 text-uppercase fw-bold rounded-0 fs-7 tracking-wider"
+                        id="btn-submit-order" onclick="processOrder()">
+                        HOÀN TẤT ĐẶT HÀNG
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL CỔNG THANH TOÁN GIẢ LẬP -->
+    <div class="modal fade" id="modalTestGateway" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 rounded-0 shadow-lg">
+                <div class="modal-header bg-dark text-white rounded-0">
+                    <h6 class="modal-title fw-bold text-uppercase tracking-wider fs-7">
+                        <i class="fa-solid fa-shield-halved me-2 text-warning"></i>CỔNG THANH TOÁN THẺ ATM NỘI ĐỊA — REFASH GATEWAY
+                    </h6>
+                    <button type="button" class="btn-close btn-close-white" onclick="closeTestGatewayModal()"></button>
+                </div>
+                <div class="modal-body p-4" id="gateway-modal-body">
+                    <!-- Nội dung nạp động bằng JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER KHÁCH HÀNG FULL EDITORIAL -->
+    <footer class="bg-dark text-white pt-5 pb-4 mt-5 border-top border-secondary">
+        <div class="container">
+            <div class="row g-4">
+                <!-- Cột 1: Thương hiệu -->
+                <div class="col-12 col-md-4">
+                    <h4 class="fw-bold tracking-widest text-uppercase text-white mb-3">REFASH STUDIO</h4>
+                    <p class="fs-8 text-secondary">Thương hiệu thời trang cao cấp định hình phong cách tối giản và hiện đại. Mang đến trải nghiệm mua sắm xa xỉ và độc bản.</p>
+                </div>
+                <!-- Cột 2: Danh mục -->
+                <div class="col-6 col-md-2">
+                    <h6 class="fs-8 fw-bold text-uppercase tracking-wider mb-3">Khám Phá</h6>
+                    <ul class="list-unstyled fs-8">
+                        <li class="mb-2"><a href="home.html" class="text-secondary text-decoration-none">Bộ Sưu Tập Mới</a></li>
+                        <li class="mb-2"><a href="outfit.html" class="text-secondary text-decoration-none">Gợi Ý AI Outfits</a></li>
+                        <li class="mb-2"><a href="home.html" class="text-secondary text-decoration-none">Sản Phẩm Bán Chạy</a></li>
+                    </ul>
+                </div>
+                <!-- Cột 3: Hỗ trợ -->
+                <div class="col-6 col-md-3">
+                    <h6 class="fs-8 fw-bold text-uppercase tracking-wider mb-3">Hỗ Trợ Khách Hàng</h6>
+                    <ul class="list-unstyled fs-8">
+                        <li class="mb-2"><a href="#" class="text-secondary text-decoration-none">Chính Sách Đổi Trả</a></li>
+                        <li class="mb-2"><a href="#" class="text-secondary text-decoration-none">Hướng Dẫn Chọn Size</a></li>
+                        <li class="mb-2"><a href="#" class="text-secondary text-decoration-none">Bảo Mật Thông Tin</a></li>
+                    </ul>
+                </div>
+                <!-- Cột 4: Liên hệ -->
+                <div class="col-12 col-md-3">
+                    <h6 class="fs-8 fw-bold text-uppercase tracking-wider mb-3">Liên Hệ</h6>
+                    <p class="fs-8 text-secondary mb-1"><i class="fa-solid fa-location-dot me-2"></i>123 Nguyễn Huệ, Q.1, TP.HCM</p>
+                    <p class="fs-8 text-secondary mb-1"><i class="fa-solid fa-envelope me-2"></i>contact@refash.com</p>
+                    <p class="fs-8 text-secondary"><i class="fa-solid fa-phone me-2"></i>+84 900 123 456</p>
+                </div>
+            </div>
+            <div class="border-top border-secondary pt-3 mt-4 text-center">
+                <span class="fs-9 text-secondary tracking-widest text-uppercase">© 2026 REFASH STUDIO. ALL RIGHTS RESERVED.</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- BOOTSTRAP 5 JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+    <!-- LOGIC THANH TOÁN -->
+    <script>
+        let currentUser = null;
+        let cartItems = [];
+        let totalAmount = 0;
+        let selectedPaymentMethod = 'COD';
+        let selectedBankName = 'Vietcombank';
+
+        const listBanks = [
+            { code: 'VCB', name: 'Vietcombank', color: '#005a3c' },
+            { code: 'TCB', name: 'Techcombank', color: '#e30613' },
+            { code: 'MB', name: 'MBBank', color: '#100080' },
+            { code: 'BIDV', name: 'BIDV', color: '#005c6e' },
+            { code: 'CTG', name: 'VietinBank', color: '#0054a6' },
+            { code: 'VPB', name: 'VPBank', color: '#00875a' },
+            { code: 'TPB', name: 'TPBank', color: '#5b2d82' },
+            { code: 'STB', name: 'Sacombank', color: '#0054a5' }
+        ];
+
+        function showToast(message, type = 'success') {
+            const toastEl = document.getElementById('liveToast');
+            const toastMsg = document.getElementById('toast-message');
+            if (!toastEl || !toastMsg) return;
+
+            toastMsg.innerText = message;
+            toastEl.className = `toast align-items-center text-white border-0 rounded-0 bg-${type === 'success' ? 'dark' : 'danger'}`;
+            
+            try {
+                if (window.bootstrap && bootstrap.Toast) {
+                    bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 2800 }).show();
+                } else {
+                    toastEl.classList.add('show');
+                    setTimeout(() => toastEl.classList.remove('show'), 2800);
+                }
+            } catch(e) {}
+        }
+
+        function getSafeModal(modalEl) {
+            if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                return bootstrap.Modal.getOrCreateInstance(modalEl);
+            }
+            return {
+                show: function () {
+                    modalEl.classList.add('show');
+                    modalEl.style.display = 'block';
+                    document.body.classList.add('modal-open');
+                },
+                hide: function () {
+                    modalEl.classList.remove('show');
+                    modalEl.style.display = 'none';
+                    document.body.classList.remove('modal-open');
+                    const backdrop = document.querySelector('.modal-backdrop');
+                    if (backdrop) backdrop.remove();
+                }
+            };
+        }
+
+        function closeTestGatewayModal() {
+            const modalEl = document.getElementById('modalTestGateway');
+            const modalInstance = getSafeModal(modalEl);
+            modalInstance.hide();
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const cursor = document.getElementById('customCursor');
+            if (cursor) {
+                document.addEventListener('mousemove', (e) => {
+                    cursor.style.left = e.clientX + 'px';
+                    cursor.style.top = e.clientY + 'px';
+                });
+            }
+
+            const userStr = localStorage.getItem('currentUser') || localStorage.getItem('user');
+            if (userStr) {
+                try { currentUser = JSON.parse(userStr); } catch (e) { }
+            }
+
+            const userId = currentUser ? (currentUser.id || currentUser.ma_nd || currentUser.user_id || 1) : 1;
+
+            // TỰ ĐỘNG ĐIỀN THÔNG TIN NGƯỜI DÙNG NẾU CÓ TRONG LOCALSTORAGE
+            if (currentUser) {
+                const nameVal = currentUser.username || currentUser.ho_ten || currentUser.name || '';
+                const phoneVal = currentUser.so_dien_thoai || currentUser.phone || currentUser.sdt || '';
+                const addrVal = currentUser.dia_chi || currentUser.address || '';
+
+                if (nameVal) document.getElementById('ho-ten').value = nameVal;
+                if (phoneVal) document.getElementById('so-dien-thoai').value = phoneVal;
+                if (addrVal) document.getElementById('dia-chi').value = addrVal;
+            }
+
+            await loadCheckoutCart(userId);
+        });
+
+        function selectPayment(method) {
+            selectedPaymentMethod = method;
+            document.querySelectorAll('.payment-option').forEach(el => el.classList.remove('border-dark', 'bg-light'));
+            const activeOpt = document.getElementById(`opt-${method}`);
+            if (activeOpt) activeOpt.classList.add('border-dark', 'bg-light');
+
+            const radioEl = document.getElementById(`pay-${method.toLowerCase()}`);
+            if (radioEl) radioEl.checked = true;
+        }
+
+        async function loadCheckoutCart(userId) {
+            const itemsContainer = document.getElementById('checkout-cart-items');
+            try {
+                const res = await fetch(`http://127.0.0.1:8000/api/products/cart/${userId}/`);
+                const result = await res.json();
+
+                if (res.ok && result.status === 'success') {
+                    cartItems = result.cart_items || result.items || [];
+                    totalAmount = result.total_amount ?? result.total ?? result.tong_tien ?? 0;
+
+                    if (cartItems.length === 0) {
+                        itemsContainer.innerHTML = `<div class="text-center text-muted py-4 fs-7 text-uppercase">Giỏ hàng trống! Hãy chọn món đồ trước.</div>`;
+                        document.getElementById('btn-submit-order').disabled = true;
+                        return;
+                    }
+
+                    itemsContainer.innerHTML = cartItems.map(item => {
+                        const pName = item.name || item.ten_sp || 'Sản phẩm REFASH';
+                        const pQty = item.so_luong || item.quantity || 1;
+                        const pColor = item.mau_sac || item.kieu_dang || item.color || 'Tiêu chuẩn';
+                        const pPrice = Number(item.thanh_tien ?? ((item.gia_ban || item.price || 0) * pQty));
+                        const pImg = item.image || item.duong_dan || item.image_url || 'https://via.placeholder.com/50x60?text=REFASH';
+
+                        return `
+                            <div class="d-flex align-items-center justify-content-between mb-3 border-bottom border-light pb-2">
+                                <div class="d-flex align-items-center gap-3">
+                                    <img src="${pImg}" class="product-checkout-img" alt="${pName}" onerror="this.src='https://via.placeholder.com/50x60?text=Loi+Anh'">
+                                    <div>
+                                        <div class="fw-bold fs-8 text-uppercase text-truncate" style="max-width: 170px;">${pName}</div>
+                                        <div class="text-muted fs-9 text-uppercase">SL: ${pQty} | ${pColor}</div>
+                                    </div>
+                                </div>
+                                <div class="fw-bold fs-7 text-dark">${pPrice.toLocaleString('vi-VN')} ₫</div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    document.getElementById('checkout-subtotal').innerText = `${totalAmount.toLocaleString('vi-VN')} ₫`;
+                    document.getElementById('checkout-total').innerText = `${totalAmount.toLocaleString('vi-VN')} ₫`;
+                }
+            } catch (e) {
+                itemsContainer.innerHTML = `<div class="text-center text-danger py-4 fs-8">Không thể kết nối máy chủ nạp giỏ hàng!</div>`;
+            }
+        }
+
+        function processOrder() {
+            const hoTen = document.getElementById('ho-ten').value.trim();
+            const soDienThoai = document.getElementById('so-dien-thoai').value.trim();
+            const diaChi = document.getElementById('dia-chi').value.trim();
+
+            if (!hoTen || !soDienThoai || !diaChi) {
+                showToast('Vui lòng điền đầy đủ Họ tên, Số điện thoại và Địa chỉ nhận hàng!', 'danger');
+                return;
+            }
+
+            // KIỂM TRA ĐỊNH DẠNG SỐ ĐIỆN THOẠI HỢP LỆ
+            const phoneRegex = /(84|0[3|5|7|8|9])+([0-9]{8})\b/;
+            if (!phoneRegex.test(soDienThoai)) {
+                showToast('Số điện thoại không đúng định dạng (Ví dụ: 0912345678)!', 'danger');
+                return;
+            }
+
+            if (selectedPaymentMethod === 'COD') {
+                sendOrderToBackend(hoTen, soDienThoai, diaChi, 'COD');
+            } else if (selectedPaymentMethod === 'VIETQR') {
+                showVietQRModal(hoTen, soDienThoai, diaChi);
+            } else if (selectedPaymentMethod === 'CARD') {
+                showFullCardGatewayModal(hoTen, soDienThoai, diaChi);
+            }
+        }
+
+        // 1. MÔ PHỎNG VIETQR
+        function showVietQRModal(hoTen, soDienThoai, diaChi) {
+            const modalEl = document.getElementById('modalTestGateway');
+            const modalBody = document.getElementById('gateway-modal-body');
+
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=REFASH_STUDIO_PAYMENT_${totalAmount}`;
+
+            modalBody.innerHTML = `
+                <div class="text-center p-2">
+                    <span class="badge bg-dark text-white mb-2 fs-9 text-uppercase">CỔNG CHUYỂN KHOẢN VIETQR</span>
+                    <h5 class="fw-bold text-dark fs-6 text-uppercase mb-1">Quét mã QR để thanh toán</h5>
+                    <div class="text-muted fs-8 mb-3">Số tiền: <strong class="text-dark fs-6">${totalAmount.toLocaleString('vi-VN')} ₫</strong></div>
+                    
+                    <div class="p-3 bg-light d-inline-block border border-dark mb-3">
+                        <img src="${qrUrl}" alt="VietQR Test" width="180" height="180" class="img-fluid" onerror="this.src='https://via.placeholder.com/180?text=QR+Code'">
+                    </div>
+
+                    <div class="text-start bg-light p-3 fs-8 border border-dark-subtle mb-3">
+                        <div><strong>Ngân hàng:</strong> MBBank (Ngân hàng Quân Đội)</div>
+                        <div><strong>Số tài khoản:</strong> 9999999999 (REFASH TEST)</div>
+                        <div><strong>Chủ tài khoản:</strong> REFASH STUDIO OFFICIAL</div>
+                        <div><strong>Nội dung CK:</strong> REFASH ${soDienThoai}</div>
+                    </div>
+
+                    <button class="btn btn-dark w-100 py-2.5 text-uppercase fw-bold rounded-0 fs-7" onclick="confirmTestPayment('${hoTen}', '${soDienThoai}', '${diaChi}', 'VietQR Chuyển Khoản')">
+                        <i class="fa-solid fa-check-circle me-1 text-success"></i> XÁC NHẬN ĐÃ CHUYỂN KHOẢN TEST
+                    </button>
+                </div>
+            `;
+
+            const modalInstance = getSafeModal(modalEl);
+            modalInstance.show();
+        }
+
+        // 2. MÔ PHỎNG CỔNG THANH TOÁN ATM - BƯỚC 1: CHỌN NGÂN HÀNG & THẺ
+        function showFullCardGatewayModal(hoTen, soDienThoai, diaChi) {
+            const modalEl = document.getElementById('modalTestGateway');
+            const modalBody = document.getElementById('gateway-modal-body');
+
+            const bankButtons = listBanks.map((b, idx) => `
+                <div class="col-6 col-md-3">
+                    <button type="button" class="btn btn-outline-dark w-100 p-2 rounded-0 text-start bank-select-btn ${idx === 0 ? 'active border-2 border-dark bg-light' : ''}" 
+                            onclick="selectBankChoice('${b.name}', this)">
+                        <div class="fw-bold fs-8" style="color: ${b.color};">${b.name}</div>
+                        <div class="text-muted fs-9 text-uppercase">${b.code}</div>
+                    </button>
+                </div>
+            `).join('');
+
+            modalBody.innerHTML = `
+                <div id="gateway-step-1">
+                    <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-3">
+                        <span class="fs-8 fw-bold text-uppercase text-muted">Bước 1/2: Chọn Ngân hàng & Nhập thẻ</span>
+                        <span class="badge bg-dark text-white">${totalAmount.toLocaleString('vi-VN')} ₫</span>
+                    </div>
+
+                    <label class="form-label fs-8 text-muted text-uppercase fw-semibold mb-2">1. Chọn Ngân hàng phát hành thẻ ATM</label>
+                    <div class="row g-2 mb-4">
+                        ${bankButtons}
+                    </div>
+
+                    <label class="form-label fs-8 text-muted text-uppercase fw-semibold mb-2">2. Nhập thông tin thẻ ATM Test</label>
+                    <div class="p-3 bg-light border border-dark-subtle mb-4">
+                        <div class="mb-3">
+                            <label class="form-label fs-9 text-muted text-uppercase mb-1">Số thẻ ATM (Napas / Nội địa)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white rounded-0 border-dark-subtle"><i class="fa-solid fa-credit-card text-muted"></i></span>
+                                <input type="text" id="card-number-input" class="form-control rounded-0 fs-7 fw-semibold border-dark-subtle" value="9704 1985 2619 1432 198">
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label fs-9 text-muted text-uppercase mb-1">Ngày phát hành (Tháng/Năm)</label>
+                                <input type="text" id="card-date-input" class="form-control rounded-0 fs-7 border-dark-subtle" value="07/20">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fs-9 text-muted text-uppercase mb-1">Tên in trên thẻ (Viết hoa)</label>
+                                <input type="text" id="card-holder-input" class="form-control rounded-0 fs-7 text-uppercase border-dark-subtle" value="${hoTen ? hoTen.toUpperCase() : 'NGUYEN VAN A'}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-dark w-100 py-2.5 text-uppercase fw-bold rounded-0 fs-7" onclick="goToOtpStep('${hoTen}', '${soDienThoai}', '${diaChi}')">
+                        TIẾP TỤC BƯỚC XÁC THỰC OTP <i class="fa-solid fa-arrow-right ms-1"></i>
+                    </button>
+                </div>
+            `;
+
+            const modalInstance = getSafeModal(modalEl);
+            modalInstance.show();
+        }
+
+        function selectBankChoice(bankName, btnEl) {
+            selectedBankName = bankName;
+            document.querySelectorAll('.bank-select-btn').forEach(b => b.classList.remove('active', 'border-2', 'border-dark', 'bg-light'));
+            btnEl.classList.add('active', 'border-2', 'border-dark', 'bg-light');
+        }
+
+        // BƯỚC 2: XÁC THỰC MÃ OTP
+        function goToOtpStep(hoTen, soDienThoai, diaChi) {
+            const cardNumber = document.getElementById('card-number-input').value.trim();
+            const cardHolder = document.getElementById('card-holder-input').value.trim();
+
+            if (!cardNumber || !cardHolder) {
+                showToast('Vui lòng nhập đầy đủ Số thẻ và Tên chủ thẻ!', 'danger');
+                return;
+            }
+
+            const modalBody = document.getElementById('gateway-modal-body');
+            const maskedPhone = soDienThoai.length > 6 ? soDienThoai.substring(0, 3) + '***' + soDienThoai.substring(soDienThoai.length - 3) : soDienThoai;
+
+            modalBody.innerHTML = `
+                <div id="gateway-step-2" class="text-center p-2">
+                    <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-3">
+                        <span class="fs-8 fw-bold text-uppercase text-muted">Bước 2/2: Xác thực giao dịch OTP</span>
+                        <span class="badge bg-dark text-white">${selectedBankName}</span>
+                    </div>
+
+                    <div class="my-3">
+                        <i class="fa-solid fa-mobile-screen-button text-dark fs-1 mb-2"></i>
+                        <h6 class="fw-bold text-uppercase text-dark fs-6 mb-1">Xác thực mã OTP Smart OTP / SMS</h6>
+                        <p class="text-muted fs-8 mb-3">
+                            Mã xác thực giao dịch đã được gửi tới số điện thoại <strong class="text-dark">${maskedPhone}</strong>
+                        </p>
+                    </div>
+
+                    <div class="p-3 bg-light border border-dark-subtle mb-4 text-center">
+                        <label class="form-label fs-8 text-muted text-uppercase fw-semibold mb-2">Nhập mã OTP 6 chữ số (Mặc định: 123456)</label>
+                        <div class="d-flex justify-content-center gap-2 mb-2">
+                            <input type="text" id="otp-input" class="form-control rounded-0 fs-4 text-center fw-bold style-otp-box border-dark" 
+                                   maxlength="6" value="123456" style="max-width: 200px;">
+                        </div>
+                        <div class="fs-9 text-muted"><i class="fa-solid fa-circle-info me-1"></i>Bạn có thể nhập <strong>123456</strong> hoặc bất kỳ mã số nào để test.</div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-secondary w-50 py-2 text-uppercase fw-bold rounded-0 fs-8" onclick="showFullCardGatewayModal('${hoTen}', '${soDienThoai}', '${diaChi}')">
+                            <i class="fa-solid fa-arrow-left me-1"></i> Quay lại
+                        </button>
+                        <button class="btn btn-dark w-50 py-2 text-uppercase fw-bold rounded-0 fs-8" onclick="verifyAndPay('${hoTen}', '${soDienThoai}', '${diaChi}')">
+                            <i class="fa-solid fa-lock me-1"></i> XÁC NHẬN THANH TOÁN
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function verifyAndPay(hoTen, soDienThoai, diaChi) {
+            const otpCode = document.getElementById('otp-input').value.trim();
+            if (!otpCode) {
+                showToast('Vui lòng nhập mã OTP xác thực!', 'danger');
+                return;
+            }
+
+            confirmTestPayment(hoTen, soDienThoai, diaChi, `Thẻ ATM ${selectedBankName} (OTP Test)`);
+        }
+
+        function confirmTestPayment(hoTen, soDienThoai, diaChi, method) {
+            closeTestGatewayModal();
+            sendOrderToBackend(hoTen, soDienThoai, diaChi, method);
+        }
+
+        // 3. GỬI ĐƠN HÀNG VỀ DJANGO BACKEND
+        async function sendOrderToBackend(hoTen, soDienThoai, diaChi, phuongThuc) {
+            const btnSubmit = document.getElementById('btn-submit-order');
+            btnSubmit.disabled = true;
+            btnSubmit.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>ĐANG XỬ LÝ ĐƠN HÀNG...`;
+
+            const userId = currentUser ? (currentUser.id || currentUser.ma_nd || currentUser.user_id || 1) : 1;
+
+            try {
+                const res = await fetch('http://127.0.0.1:8000/api/products/checkout/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        ho_ten: hoTen,
+                        so_dien_thoai: soDienThoai,
+                        dia_chi: diaChi,
+                        phuong_thuc_tt: phuongThuc
+                    })
+                });
+
+                const result = await res.json();
+
+                if (res.ok && result.status === 'success') {
+                    showToast('ĐẶT HÀNG THÀNH CÔNG! Đang chuyển về trang chủ...', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'home.html';
+                    }, 1800);
+                } else {
+                    showToast(result.message || 'Đặt hàng thất bại!', 'danger');
+                    btnSubmit.disabled = false;
+                    btnSubmit.innerText = 'HOÀN TẤT ĐẶT HÀNG';
+                }
+            } catch (e) {
+                showToast('Không thể kết nối máy chủ Django!', 'danger');
+                btnSubmit.disabled = false;
+                btnSubmit.innerText = 'HOÀN TẤT ĐẶT HÀNG';
+            }
+        }
+    </script>
+</body>
+
+</html>

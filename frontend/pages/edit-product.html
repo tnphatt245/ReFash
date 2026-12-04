@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chỉnh Sửa Sản Phẩm - Admin Dashboard</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f4f6f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .sidebar-brand { font-size: 1.25rem; font-weight: 700; color: #fff; }
+        .form-card { border: none; border-radius: 12px; }
+        .preview-img { max-height: 280px; width: 100%; object-fit: cover; border-radius: 8px; border: 2px dashed #dee2e6; }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR HEADER -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm py-2">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand sidebar-brand" href="admin-products.html">
+                <i class="fa-solid fa-user-shield text-warning me-2"></i>FASHION ADMIN
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <span class="text-light fs-7" id="admin-name"><i class="fa-solid fa-user-circle me-1"></i> Admin</span>
+                <a href="admin-products.html" class="btn btn-outline-light btn-sm rounded-pill px-3">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Quay lại
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTAINER -->
+    <div class="container py-4" style="max-width: 960px;">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold text-dark m-0"><i class="fa-solid fa-pen-to-square me-2 text-warning"></i>Chỉnh Sửa Sản Phẩm</h3>
+                <small class="text-muted">Mã sản phẩm: <strong id="display-sp-id">#--</strong></small>
+            </div>
+        </div>
+
+        <!-- FORM CHỈNH SỬA -->
+        <div class="card form-card shadow-sm p-4">
+            <form id="edit-product-form">
+                <div class="row g-4">
+                    <div class="col-12 col-md-8">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Tên sản phẩm (*)</label>
+                            <input type="text" id="ten_sp" class="form-control form-control-lg" required>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-12 col-sm-4">
+                                <label class="form-label fw-semibold">Giá bán (VNĐ) (*)</label>
+                                <input type="number" id="gia_ban" class="form-control" required>
+                            </div>
+                            <div class="col-12 col-sm-4">
+                                <label class="form-label fw-semibold">Số lượng tồn (*)</label>
+                                <input type="number" id="so_luong_ton" class="form-control" min="0" required>
+                            </div>
+                            <div class="col-12 col-sm-4">
+                                <label class="form-label fw-semibold">ID Danh mục (*)</label>
+                                <input type="number" id="ma_dm" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label fw-semibold">Kiểu dáng</label>
+                                <input type="text" id="kieu_dang" class="form-control">
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label fw-semibold">Trạng thái</label>
+                                <select id="trang_thai" class="form-select">
+                                    <option value="DangBan">Đang bán</option>
+                                    <option value="NgungBan">Ngừng bán</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Thay đổi ảnh từ máy tính</label>
+                            <input type="file" id="image_file" class="form-control" accept="image/*">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Hoặc đường dẫn ảnh (URL)</label>
+                            <input type="url" id="image_url" class="form-control">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Mô tả sản phẩm</label>
+                            <textarea id="mo_ta" class="form-control" rows="3"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-4 text-center">
+                        <label class="form-label fw-semibold">Xem trước ảnh</label>
+                        <img id="image-preview" src="https://via.placeholder.com/300x380?text=No+Image" class="preview-img" alt="Preview">
+                    </div>
+                </div>
+
+                <div class="mt-4 text-end">
+                    <a href="admin-products.html" class="btn btn-secondary rounded-pill px-4 me-2">Hủy</a>
+                    <button type="submit" class="btn btn-warning rounded-pill px-4 fw-bold">Lưu Thay Đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        let currentProductId = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            currentProductId = urlParams.get('id');
+            if (!currentProductId) { window.location.href = 'admin-products.html'; return; }
+
+            document.getElementById('display-sp-id').innerText = `#${currentProductId}`;
+            await loadProductDetail(currentProductId);
+
+            // Xem trước tệp ảnh khi người dùng chọn từ đĩa cứng
+            document.getElementById('image_file').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    document.getElementById('image-preview').src = URL.createObjectURL(file);
+                }
+            });
+
+            document.getElementById('edit-product-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await handleUpdateProduct();
+            });
+        });
+
+        async function loadProductDetail(id) {
+            try {
+                const res = await fetch(`http://127.0.0.1:8000/api/products/${id}/`);
+                const result = await res.json();
+                if (res.ok && result.status === 'success') {
+                    const data = result.data;
+                    document.getElementById('ten_sp').value = data.name || '';
+                    document.getElementById('gia_ban').value = data.price || 0;
+                    document.getElementById('so_luong_ton').value = data.so_luong_ton !== undefined ? data.so_luong_ton : 50;
+                    document.getElementById('ma_dm').value = 1;
+                    document.getElementById('kieu_dang').value = data.style || '';
+                    document.getElementById('mo_ta').value = data.description || '';
+                    
+                    const imgUrl = (data.images && data.images.length > 0) ? data.images[0].duong_dan : '';
+                    document.getElementById('image_url').value = imgUrl;
+                    if (imgUrl) document.getElementById('image-preview').src = imgUrl;
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        async function handleUpdateProduct() {
+            const formData = new FormData();
+            formData.append('ten_sp', document.getElementById('ten_sp').value);
+            formData.append('gia_ban', document.getElementById('gia_ban').value);
+            formData.append('so_luong_ton', document.getElementById('so_luong_ton').value);
+            formData.append('ma_dm', document.getElementById('ma_dm').value);
+            formData.append('kieu_dang', document.getElementById('kieu_dang').value);
+            formData.append('trang_thai', document.getElementById('trang_thai').value);
+            formData.append('mo_ta', document.getElementById('mo_ta').value);
+            formData.append('image_url', document.getElementById('image_url').value);
+
+            const fileInput = document.getElementById('image_file');
+            if (fileInput.files.length > 0) {
+                formData.append('image_file', fileInput.files[0]);
+            }
+
+            try {
+                const res = await fetch(`http://127.0.0.1:8000/api/admin/products/update/${currentProductId}/`, {
+                    method: 'PUT',
+                    body: formData
+                });
+                const result = await res.json();
+                if (res.ok && result.status === 'success') {
+                    alert('Đã cập nhật sản phẩm thành công!');
+                    window.location.href = 'admin-products.html';
+                } else {
+                    alert('Lỗi: ' + (result.message || 'Thất bại'));
+                }
+            } catch (err) { alert('Không thể kết nối máy chủ!'); }
+        }
+    </script>
+</body>
+</html>

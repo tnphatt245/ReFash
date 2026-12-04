@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Sản Phẩm - REFASH Admin</title>
+    <link rel="shortcut icon" href="#">
+
+    <!-- BOOTSTRAP 5 CSS & FONTAWESOME -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        .custom-cursor {
+            pointer-events: none !important;
+        }
+
+        .admin-wrapper {
+            padding-top: 120px;
+            padding-bottom: 80px;
+        }
+
+        .drawer-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1040;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .drawer-backdrop.show {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .kpi-card-editorial {
+            border: 1px solid #000;
+            background: #fff;
+            padding: 20px 24px;
+            border-radius: 0 !important;
+        }
+
+        .btn-editorial-dark {
+            background: #000;
+            color: #fff;
+            border: 1px solid #000;
+            padding: 10px 22px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            border-radius: 0 !important;
+            cursor: pointer;
+        }
+
+        .btn-editorial-dark:hover {
+            background: #333;
+            color: #fff;
+        }
+
+        .btn-editorial-outline {
+            background: transparent;
+            color: #000;
+            border: 1px solid #000;
+            padding: 9px 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            border-radius: 0 !important;
+            cursor: pointer;
+        }
+
+        .btn-editorial-outline:hover {
+            background: #000;
+            color: #fff;
+        }
+
+        .btn-editorial-danger {
+            background: #dc3545;
+            color: #fff;
+            border: 1px solid #dc3545;
+            padding: 9px 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            border-radius: 0 !important;
+            cursor: pointer;
+        }
+
+        .btn-editorial-danger:disabled {
+            background: #e9ecef;
+            border-color: #dee2e6;
+            color: #6c757d;
+            cursor: not-allowed;
+        }
+
+        .table-editorial {
+            border: 1px solid #000;
+            background: #fff;
+            border-radius: 0 !important;
+        }
+
+        .table-editorial th {
+            background: #000;
+            color: #fff;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            padding: 14px;
+            border: none;
+        }
+
+        .table-editorial td {
+            padding: 14px;
+            vertical-align: middle;
+            border-bottom: 1px solid #e5e5e5;
+            font-size: 0.85rem;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 0 !important;
+            border-color: #000;
+            font-size: 0.825rem;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #000;
+            box-shadow: none;
+        }
+
+        .excel-upload-box {
+            border: 2px dashed #000;
+            background-color: #f8f8f8;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .modal-content {
+            border-radius: 0 !important;
+            border: 1px solid #000;
+        }
+
+        .preview-img-modal {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border: 1px solid #000;
+            background-color: #f8f8f8;
+        }
+
+        .fs-9 {
+            font-size: 0.7rem;
+        }
+    </style>
+</head>
+
+<body class="bg-white">
+
+    <div class="custom-cursor" id="customCursor"></div>
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeAllDrawers()"></div>
+
+    <!-- HEADER NAVBAR -->
+    <header class="lv-header-bar scrolled" id="lv-header">
+        <div class="d-flex align-items-center gap-4">
+            <button class="nav-btn" type="button" onclick="openMenuDrawer()"><i class="fa-solid fa-bars me-2"></i> Menu
+                Quản Trị</button>
+            <a href="admin-dashboard.html" class="nav-btn d-none d-md-inline-flex text-decoration-none"><i
+                    class="fa-solid fa-chart-pie me-2"></i> Báo Cáo</a>
+            <a href="home.html" class="nav-btn d-none d-md-inline-flex text-decoration-none"><i
+                    class="fa-solid fa-store me-2"></i> Trang Shop</a>
+        </div>
+        <a href="admin-products.html" class="lv-brand-logo">REFASH <span>Admin Workspace</span></a>
+        <div class="d-flex align-items-center gap-4">
+            <a href="admin-products.html" class="nav-link-icon text-decoration-none fw-bold">Sản Phẩm</a>
+            <a href="admin-orders.html" class="nav-link-icon text-decoration-none">Đơn Hàng</a>
+            <a href="profile.html" class="nav-link-icon text-decoration-none"><i
+                    class="fa-regular fa-user fs-6"></i></a>
+        </div>
+    </header>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-4" style="z-index: 1090;">
+        <div id="liveToast" class="toast align-items-center border-0 toast-editorial bg-dark text-white rounded-0"
+            role="alert">
+            <div class="d-flex">
+                <div class="toast-body fw-medium fs-7" id="toast-message"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <main class="container admin-wrapper">
+        <!-- KPI CARDS -->
+        <div class="row g-4 mb-4">
+            <div class="col-12 col-sm-6">
+                <div class="kpi-card-editorial">
+                    <span class="text-muted fs-9 fw-bold text-uppercase d-block mb-1">TỔNG SẢN PHẨM KHÔNG GIAN</span>
+                    <h3 class="fw-bold my-1 text-dark fs-3" id="stat-total">0</h3>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6">
+                <div class="kpi-card-editorial">
+                    <span class="text-muted fs-9 fw-bold text-uppercase d-block mb-1">ĐANG KINH DOANH SẴN CÓ</span>
+                    <h3 class="fw-bold my-1 text-dark fs-3" id="stat-active">0</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- TOOLBAR BUTTONS (GỌI TRỰC TIẾP HÀM MỞ POPUP KHÔNG LO LỖI CDN) -->
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom border-dark gap-3">
+            <h3 class="fw-bold text-dark text-uppercase fs-4 mb-0">QUẢN LÝ SẢN PHẨM HỆ THỐNG</h3>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn-editorial-outline" onclick="openModal('importExcelModal')">
+                    <i class="fa-solid fa-file-excel me-2 text-success"></i> Nhập Excel
+                </button>
+                <button type="button" class="btn-editorial-dark" onclick="openModal('addProductModal')">
+                    <i class="fa-solid fa-plus me-1"></i> Thêm Sản Phẩm
+                </button>
+            </div>
+        </div>
+
+        <!-- BỘ LỌC TÌM KIẾM -->
+        <div class="p-3 border border-dark mb-4 bg-white">
+            <div class="row g-2 align-items-end">
+                <div class="col-12 col-md-4">
+                    <label class="form-label fs-9 text-muted fw-bold text-uppercase mb-1">Từ khóa / ID</label>
+                    <input type="text" id="search-input" class="form-control" placeholder="Tìm tên hoặc mã SP..."
+                        oninput="applyFilters()">
+                </div>
+                <div class="col-12 col-md-4">
+                    <label class="form-label fs-9 text-muted fw-bold text-uppercase mb-1">Kiểu dáng</label>
+                    <select id="filter-style" class="form-select" onchange="applyFilters()">
+                        <option value="">Tất cả kiểu dáng</option>
+                        <option value="Phong cách Tối giản">Phong cách Tối giản</option>
+                        <option value="Streetwear / Oversize">Streetwear / Oversize</option>
+                        <option value="Áo ôm dáng">Áo ôm dáng</option>
+                        <option value="Quần ống rộng">Quần ống rộng</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-4">
+                    <button type="button" class="btn-editorial-outline w-100 py-2" onclick="resetFilters()">Đặt lại bộ
+                        lọc</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- THANH CÔNG CỤ XÓA HÀNG LOẠT -->
+        <div class="d-flex justify-content-between align-items-center bg-light p-3 border border-dark mb-4">
+            <span class="fs-8 fw-bold text-uppercase text-dark" id="selected-count-label">Đã chọn: 0 sản phẩm</span>
+            <div class="d-flex gap-2">
+                <button class="btn-editorial-danger" id="btn-bulk-delete" onclick="deleteSelectedProducts()" disabled>
+                    <i class="fa-solid fa-trash-can me-1"></i> Xóa Đã Chọn (<span id="selected-count">0</span>)
+                </button>
+                <button class="btn btn-outline-danger rounded-0 fs-8 fw-bold text-uppercase px-3"
+                    onclick="deleteAllProducts()">
+                    <i class="fa-solid fa-triangle-exclamation me-1"></i> Xóa Tất Cả CSDL
+                </button>
+            </div>
+        </div>
+
+        <!-- BẢNG SẢN PHẨM -->
+        <div class="table-responsive">
+            <table class="table table-editorial align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 40px;" class="text-center"><input type="checkbox" class="form-check-input"
+                                id="check-all" onclick="toggleCheckAll(this)"></th>
+                        <th style="width: 70px;">ID</th>
+                        <th style="width: 80px;">Hình Ảnh</th>
+                        <th>Tên Sản Phẩm</th>
+                        <th>Giá Bán</th>
+                        <th>Tồn Kho</th>
+                        <th>Kiểu Dáng</th>
+                        <th>Trạng Thái</th>
+                        <th class="text-end" style="width: 120px;">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody id="product-table-body">
+                    <tr>
+                        <td colspan="9" class="text-center py-5 text-muted">Đang nạp dữ liệu từ CSDL...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- MODAL 1: THÊM SẢN PHẨM MỚI -->
+    <div class="modal fade" id="addProductModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white rounded-0">
+                    <h5 class="modal-title fw-bold text-uppercase fs-7"><i class="fa-solid fa-plus me-2"></i>Thêm Sản
+                        Phẩm Mới</h5>
+                    <button type="button" class="btn-close btn-close-white"
+                        onclick="closeModal('addProductModal')"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="add-product-form" novalidate>
+                        <div class="row g-3">
+                            <div class="col-12 col-md-8">
+                                <label class="form-label fs-9 fw-bold text-uppercase">Tên sản phẩm (*)</label>
+                                <input type="text" id="ten_sp" class="form-control" placeholder="VD: Áo Blazer Linen..."
+                                    required>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fs-9 fw-bold text-uppercase">Giá bán (VNĐ) (*)</label>
+                                <input type="number" id="gia_ban" class="form-control" placeholder="350000" min="0"
+                                    required>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fs-9 fw-bold text-uppercase">Số lượng tồn kho (*)</label>
+                                <input type="number" id="so_luong_ton" class="form-control" value="50" min="0" required>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fs-9 fw-bold text-uppercase">Mã Danh mục (*)</label>
+                                <input type="text" id="ma_dm" class="form-control" value="1" required>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fs-9 fw-bold text-uppercase">Kiểu dáng (*)</label>
+                                <select id="kieu_dang" class="form-select" required>
+                                    <option value="Phong cách Tối giản">Phong cách Tối giản</option>
+                                    <option value="Streetwear / Oversize">Streetwear / Oversize</option>
+                                    <option value="Áo ôm dáng">Áo ôm dáng</option>
+                                    <option value="Quần ống rộng">Quần ống rộng</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label fs-9 fw-bold text-uppercase">Tải file ảnh từ máy</label>
+                                <input type="file" id="image_file" class="form-control" accept="image/*">
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label fs-9 fw-bold text-uppercase">Hoặc URL ảnh</label>
+                                <input type="url" id="image_url" class="form-control" placeholder="https://...">
+                            </div>
+                            <div class="col-12 col-md-8">
+                                <label class="form-label fs-9 fw-bold text-uppercase">Mô tả sản phẩm</label>
+                                <textarea id="mo_ta" class="form-control" rows="3"></textarea>
+                            </div>
+                            <div class="col-12 col-md-4 text-center">
+                                <label class="form-label fs-9 fw-bold text-uppercase">Xem trước ảnh</label>
+                                <img id="add-image-preview" src="https://via.placeholder.com/200x220?text=No+Image"
+                                    class="preview-img-modal">
+                            </div>
+                        </div>
+                        <div class="mt-4 text-end">
+                            <button type="button" class="btn-editorial-outline me-2"
+                                onclick="closeModal('addProductModal')">Hủy</button>
+                            <button type="submit" class="btn-editorial-dark">Lưu Sản Phẩm</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: SỬA SẢN PHẨM -->
+    <div class="modal fade" id="editProductModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white rounded-0">
+                    <h5 class="modal-title fw-bold text-uppercase fs-7"><i class="fa-solid fa-pen me-2"></i>Chỉnh Sửa
+                        Sản Phẩm</h5>
+                    <button type="button" class="btn-close btn-close-white"
+                        onclick="closeModal('editProductModal')"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="edit-product-form" novalidate>
+                        <input type="hidden" id="edit_ma_sp">
+                        <div class="row g-3">
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fs-9 fw-bold text-uppercase text-muted">Mã SP</label>
+                                <input type="text" id="display_ma_sp" class="form-control bg-light" disabled>
+                            </div>
+                            <div class="col-12 col-md-8">
+                                <label class="form-label fs-9 fw-bold text-uppercase">Tên sản phẩm (*)</label>
+                                <input type="text" id="edit_ten_sp" class="form-control" required>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fs-9 fw-bold text-uppercase">Giá bán (*)</label>
+                                <input type="number" id="edit_gia_ban" class="form-control" required>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fs-9 fw-bold text-uppercase">Số lượng tồn kho (*)</label>
+                                <input type="number" id="edit_so_luong_ton" class="form-control" required>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fs-9 fw-bold text-uppercase">Mã Danh mục (*)</label>
+                                <input type="text" id="edit_ma_dm" class="form-control" required>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fs-9 fw-bold text-uppercase">Trạng thái (*)</label>
+                                <select id="edit_trang_thai" class="form-select" required>
+                                    <option value="DangBan">Đang bán</option>
+                                    <option value="An">Ẩn sản phẩm</option>
+                                    <option value="HetHang">Hết hàng</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fs-9 fw-bold text-uppercase">Kiểu dáng (*)</label>
+                                <select id="edit_kieu_dang" class="form-select" required>
+                                    <option value="Phong cách Tối giản">Phong cách Tối giản</option>
+                                    <option value="Streetwear / Oversize">Streetwear / Oversize</option>
+                                    <option value="Áo ôm dáng">Áo ôm dáng</option>
+                                    <option value="Quần ống rộng">Quần ống rộng</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fs-9 fw-bold text-uppercase">Tải ảnh mới từ máy</label>
+                                <input type="file" id="edit_image_file" class="form-control" accept="image/*">
+                            </div>
+                            <div class="col-12 col-md-8">
+                                <label class="form-label fs-9 fw-bold text-uppercase">Hoặc URL ảnh mới</label>
+                                <input type="url" id="edit_image_url" class="form-control">
+                                <label class="form-label fs-9 fw-bold text-uppercase mt-2">Mô tả sản phẩm</label>
+                                <textarea id="edit_mo_ta" class="form-control" rows="3"></textarea>
+                            </div>
+                            <div class="col-12 col-md-4 text-center">
+                                <label class="form-label fs-9 fw-bold text-uppercase">Ảnh hiện tại</label>
+                                <img id="edit-image-preview" src="https://via.placeholder.com/200x220?text=No+Image"
+                                    class="preview-img-modal">
+                            </div>
+                        </div>
+                        <div class="mt-4 text-end">
+                            <button type="button" class="btn-editorial-outline me-2"
+                                onclick="closeModal('editProductModal')">Hủy bỏ</button>
+                            <button type="submit" class="btn-editorial-dark">Lưu Thay Đổi</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: NHẬP EXCEL -->
+    <div class="modal fade" id="importExcelModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white rounded-0">
+                    <h5 class="modal-title fw-bold text-uppercase fs-7"><i class="fa-solid fa-file-excel me-2"></i>Nhập
+                        Excel Sản Phẩm</h5>
+                    <button type="button" class="btn-close btn-close-white"
+                        onclick="closeModal('importExcelModal')"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="import-excel-form" novalidate>
+                        <div class="excel-upload-box mb-3" onclick="document.getElementById('excel_file').click()">
+                            <i class="fa-solid fa-cloud-arrow-up fa-2x text-dark mb-2"></i>
+                            <h6 class="fw-bold text-dark mb-1 text-uppercase fs-8">Bấm chọn tệp Excel (.xlsx, .xls)</h6>
+                            <span id="selected-file-name" class="badge bg-dark rounded-0 mt-2 d-none"></span>
+                        </div>
+                        <input type="file" id="excel_file" class="d-none" accept=".xlsx, .xls"
+                            onchange="showSelectedFileName(this)">
+                        <div class="text-end">
+                            <button type="button" class="btn-editorial-outline me-2"
+                                onclick="closeModal('importExcelModal')">Hủy</button>
+                            <button type="submit" class="btn-editorial-dark" id="btn-submit-excel">Bắt Đầu
+                                Import</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: XÁC NHẬN XÓA -->
+    <div class="modal fade" id="deleteProductModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white rounded-0">
+                    <h5 class="modal-title fw-bold text-uppercase fs-7"><i
+                            class="fa-solid fa-triangle-exclamation me-2"></i>Xác Nhận Xóa CSDL</h5>
+                    <button type="button" class="btn-close btn-close-white"
+                        onclick="closeModal('deleteProductModal')"></button>
+                </div>
+                <div class="modal-body p-4 text-center">
+                    <i class="fa-solid fa-trash-can fa-3x text-danger mb-3"></i>
+                    <h5 class="fw-bold text-dark mb-2 text-uppercase fs-6">Loại bỏ khỏi CSDL vĩnh viễn?</h5>
+                    <p class="text-muted mb-0 fs-8" id="delete-modal-msg">Thao tác này sẽ xóa dữ liệu khỏi hệ thống.</p>
+                </div>
+                <div class="modal-footer justify-content-center border-0">
+                    <button type="button" class="btn-editorial-outline me-2"
+                        onclick="closeModal('deleteProductModal')">Hủy bỏ</button>
+                    <button type="button" class="btn-editorial-danger" onclick="executeDeleteProduct()">Đồng Ý
+                        Xóa</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT JAVASCRIPT ĐỒNG BỘ 100% VỚI BACKEND DJANGO REST FRAMEWORK -->
+    <script>
+        const API_BASE = 'http://127.0.0.1:8000/api/products/';
+        let globalProducts = [];
+        let productToDeleteId = null;
+
+        // ==================== BỘ XỬ LÝ POPUP NGUYÊN KHỐI (FAIL-SAFE) ====================
+        function openModal(modalId) {
+            const modalEl = document.getElementById(modalId);
+            if (!modalEl) return;
+
+            if (modalId === 'addProductModal') resetAddForm();
+            if (modalId === 'importExcelModal') resetExcelForm();
+
+            // 1. Thử dùng thư viện Bootstrap JS
+            if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
+                modalInstance.show();
+            } else {
+                // 2. Cơ chế Fallback CSS nếu Bootstrap JS không nạp được
+                modalEl.style.display = 'block';
+                modalEl.classList.add('show');
+                document.body.classList.add('modal-open');
+
+                let backdrop = document.getElementById('fallback-backdrop');
+                if (!backdrop) {
+                    backdrop = document.createElement('div');
+                    backdrop.id = 'fallback-backdrop';
+                    backdrop.className = 'modal-backdrop fade show';
+                    document.body.appendChild(backdrop);
+                }
+            }
+        }
+
+        function closeModal(modalId) {
+            const modalEl = document.getElementById(modalId);
+            if (!modalEl) return;
+
+            if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                const modalInstance = bootstrap.Modal.getInstance(modalEl) || bootstrap.Modal.getOrCreateInstance(modalEl);
+                modalInstance.hide();
+            }
+
+            modalEl.style.display = 'none';
+            modalEl.classList.remove('show');
+            document.body.classList.remove('modal-open');
+            const backdrop = document.getElementById('fallback-backdrop');
+            if (backdrop) backdrop.remove();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchProducts();
+            setupFormListeners();
+            setupImagePreviewListeners();
+        });
+
+        // 1. TẢI DANH SÁCH SẢN PHẨM TỪ BACKEND
+        async function fetchProducts() {
+            try {
+                let res = await fetch(`${API_BASE}admin/list/`);
+                if (!res.ok) res = await fetch(API_BASE);
+                if (!res.ok) throw new Error(`HTTP Status: ${res.status}`);
+
+                const data = await res.json();
+                globalProducts = Array.isArray(data) ? data : (data.data || data.products || []);
+                updateKPIs(globalProducts);
+                applyFilters();
+            } catch (err) {
+                console.error("Lỗi nạp API:", err);
+                showToast(`Không thể kết nối CSDL API Django (${err.message})`, true);
+            }
+        }
+
+        // 1. HÀM CHUẨN HÓA ĐƯỜNG DẪN ẢNH (CHỐNG LỖI TYPEERROR)
+        function formatImageUrl(input) {
+            if (!input) return 'https://via.placeholder.com/80x100?text=No+Img';
+
+            let urlStr = '';
+
+            // Xử lý trường hợp input là Object hoặc Mảng
+            if (typeof input === 'object' && input !== null) {
+                if (Array.isArray(input)) {
+                    input = input[0];
+                }
+                if (input && typeof input === 'object') {
+                    urlStr = input.duong_dan || input.url || input.hinh_anh || input.image || '';
+                }
+            } else {
+                urlStr = String(input);
+            }
+
+            urlStr = String(urlStr).trim();
+
+            if (!urlStr || urlStr === 'null' || urlStr === 'undefined' || urlStr === '[object Object]') {
+                return 'https://via.placeholder.com/80x100?text=No+Img';
+            }
+
+            if (urlStr.startsWith('http://') || urlStr.startsWith('https://') || urlStr.startsWith('data:image')) {
+                return urlStr;
+            }
+
+            if (urlStr.startsWith('/')) {
+                return `http://127.0.0.1:8000${urlStr}`;
+            }
+
+            return `http://127.0.0.1:8000/media/${urlStr}`;
+        }
+
+        // 2. RENDERING BẢNG DỮ LIỆU SẢN PHẨM
+        function renderTable(products) {
+            const tbody = document.getElementById('product-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            if (!products || products.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="text-center py-5 text-muted">Không có sản phẩm nào trong CSDL.</td></tr>`;
+                return;
+            }
+
+            products.forEach(p => {
+                const pid = p.ma_sp || p.id;
+                const pName = p.ten_sp || p.name || 'N/A';
+                const pPrice = p.gia_ban || p.price || 0;
+                const pStock = p.so_luong_ton !== undefined ? p.so_luong_ton : (p.stock || 0);
+                const pStyle = p.kieu_dang || p.style || 'N/A';
+                const pStatus = p.trang_thai || 'DangBan';
+
+                const priceFormatted = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(pPrice);
+                const stockBadge = (pStock > 0)
+                    ? `<span class="badge bg-dark rounded-0 px-2 py-1">${pStock}</span>`
+                    : `<span class="badge bg-danger rounded-0 px-2 py-1">Hết hàng</span>`;
+
+                // Quét tất cả các trường dữ liệu ảnh có thể trả về từ Django DRF
+                const rawImg = p.hinh_anh || p.image || p.duong_dan ||
+                    (p.hinhanh_set && p.hinhanh_set[0] ? p.hinhanh_set[0] : '') ||
+                    (p.hinhanhsp_set && p.hinhanhsp_set[0] ? p.hinhanhsp_set[0] : '') ||
+                    (p.images && p.images[0] ? p.images[0] : '');
+
+                const imgUrl = formatImageUrl(rawImg);
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+            <td class="text-center"><input type="checkbox" class="form-check-input item-check" value="${pid}" onchange="updateSelectedCount()"></td>
+            <td class="fw-bold fs-9 text-muted">#${pid}</td>
+            <td><img src="${imgUrl}" alt="${escapeHTML(pName)}" style="width: 50px; height: 60px; object-fit: cover; border: 1px solid #000;" onerror="this.src='https://via.placeholder.com/80x100?text=No+Img'"></td>
+            <td class="fw-semibold text-dark">${escapeHTML(pName)}</td>
+            <td>${priceFormatted}</td>
+            <td>${stockBadge}</td>
+            <td class="fs-9 text-uppercase">${escapeHTML(pStyle)}</td>
+            <td><span class="fs-9 border border-dark px-2 py-1 text-uppercase fw-bold">${pStatus}</span></td>
+            <td class="text-end">
+                <button class="btn btn-sm btn-outline-dark rounded-0 me-1" onclick="fillEditForm('${pid}')" title="Sửa"><i class="fa-solid fa-pen-to-square"></i></button>
+                <button class="btn btn-sm btn-outline-danger rounded-0" onclick="setDeleteTarget('${pid}')" title="Xóa"><i class="fa-solid fa-trash"></i></button>
+            </td>
+        `;
+                tbody.appendChild(tr);
+            });
+            updateSelectedCount();
+        }
+
+        // 3. THAO TÁC GỬI DỮ LIỆU ĐẾN CÁC API
+        function setupFormListeners() {
+            // A. THÊM SẢN PHẨM MỚI
+            document.getElementById('add-product-form')?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData();
+                formData.append('ten_sp', document.getElementById('ten_sp').value);
+                formData.append('gia_ban', document.getElementById('gia_ban').value || 0);
+                formData.append('so_luong_ton', document.getElementById('so_luong_ton').value || 0);
+                formData.append('ma_dm', document.getElementById('ma_dm').value || 1);
+                formData.append('kieu_dang', document.getElementById('kieu_dang').value);
+                formData.append('mo_ta', document.getElementById('mo_ta').value);
+
+                const fileInput = document.getElementById('image_file');
+                const urlInput = document.getElementById('image_url').value;
+                if (fileInput && fileInput.files[0]) {
+                    formData.append('image_file', fileInput.files[0]);
+                } else if (urlInput) {
+                    formData.append('hinh_anh', urlInput);
+                    formData.append('image_url', urlInput);
+                }
+
+                try {
+                    let res = await fetch(`${API_BASE}admin/add/`, { method: 'POST', body: formData });
+                    if (!res.ok) {
+                        res = await fetch(`${API_BASE}admin/create/`, { method: 'POST', body: formData });
+                    }
+                    const data = await res.json();
+                    if (res.ok && data.status === 'success') {
+                        showToast("Đã lưu sản phẩm vào CSDL thành công!");
+                        closeModal('addProductModal');
+                        fetchProducts();
+                    } else throw new Error(data.message || "Lỗi lưu CSDL");
+                } catch (err) {
+                    showToast(err.message, true);
+                }
+            });
+
+            // B. SỬA SẢN PHẨM
+            document.getElementById('edit-product-form')?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const id = document.getElementById('edit_ma_sp').value;
+                const formData = new FormData();
+                formData.append('ten_sp', document.getElementById('edit_ten_sp').value);
+                formData.append('gia_ban', document.getElementById('edit_gia_ban').value || 0);
+                formData.append('so_luong_ton', document.getElementById('edit_so_luong_ton').value || 0);
+                formData.append('ma_dm', document.getElementById('edit_ma_dm').value || 1);
+                formData.append('trang_thai', document.getElementById('edit_trang_thai').value);
+                formData.append('kieu_dang', document.getElementById('edit_kieu_dang').value);
+                formData.append('mo_ta', document.getElementById('edit_mo_ta').value);
+
+                const fileInput = document.getElementById('edit_image_file');
+                const urlInput = document.getElementById('edit_image_url').value;
+                if (fileInput && fileInput.files[0]) {
+                    formData.append('image_file', fileInput.files[0]);
+                } else if (urlInput) {
+                    formData.append('hinh_anh', urlInput);
+                    formData.append('image_url', urlInput);
+                }
+
+                try {
+                    let res = await fetch(`${API_BASE}admin/edit/${id}/`, { method: 'POST', body: formData });
+                    if (!res.ok) {
+                        res = await fetch(`${API_BASE}admin/update/${id}/`, { method: 'POST', body: formData });
+                    }
+                    const data = await res.json();
+                    if (res.ok && data.status === 'success') {
+                        showToast("Đã cập nhật thay đổi vào CSDL!");
+                        closeModal('editProductModal');
+                        fetchProducts();
+                    } else throw new Error(data.message || "Không thể cập nhật sản phẩm");
+                } catch (err) {
+                    showToast(err.message, true);
+                }
+            });
+
+            // C. NHẬP EXCEL
+            document.getElementById('import-excel-form')?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const fileInput = document.getElementById('excel_file');
+                if (!fileInput.files[0]) return showToast("Vui lòng chọn tệp Excel!", true);
+
+                const formData = new FormData();
+                formData.append('excel_file', fileInput.files[0]);
+                formData.append('file', fileInput.files[0]);
+
+                const btn = document.getElementById('btn-submit-excel');
+                try {
+                    if (btn) { btn.innerText = 'Đang đọc tệp Excel...'; btn.disabled = true; }
+                    let res = await fetch(`${API_BASE}admin/import-excel/`, { method: 'POST', body: formData });
+                    if (!res.ok) {
+                        res = await fetch(`${API_BASE}admin/excel-import/`, { method: 'POST', body: formData });
+                    }
+                    const data = await res.json();
+                    if (res.ok && data.status === 'success') {
+                        showToast(data.message || "Nhập Excel thành công!");
+                        closeModal('importExcelModal');
+                        fetchProducts();
+                    } else throw new Error(data.message || "Lỗi xử lý file Excel phía Server");
+                } catch (err) {
+                    showToast(err.message, true);
+                } finally {
+                    if (btn) { btn.innerText = 'Bắt Đầu Import'; btn.disabled = false; }
+                }
+            });
+        }
+
+        // 4. THAO TÁC XÓA SẢN PHẨM
+        async function executeDeleteProduct() {
+            if (!productToDeleteId) return;
+            try {
+                let res = await fetch(`${API_BASE}admin/delete/${productToDeleteId}/`, { method: 'DELETE' });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && (data.status === 'success' || res.status === 200)) {
+                    showToast(`Đã xóa vĩnh viễn sản phẩm #${productToDeleteId} khỏi CSDL!`);
+                    closeModal('deleteProductModal');
+                    productToDeleteId = null;
+                    fetchProducts();
+                } else throw new Error(data.message || "Xóa thất bại");
+            } catch (err) {
+                showToast(err.message, true);
+            }
+        }
+
+        async function deleteSelectedProducts() {
+            const checkboxes = document.querySelectorAll('.item-check:checked');
+            const selectedIds = Array.from(checkboxes).map(cb => parseInt(cb.value));
+            if (selectedIds.length === 0 || !confirm(`Xóa vĩnh viễn ${selectedIds.length} sản phẩm đã chọn khỏi CSDL?`)) return;
+
+            try {
+                const res = await fetch(`${API_BASE}admin/bulk-delete/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ids: selectedIds, all: false })
+                });
+                const data = await res.json();
+                if (res.ok && data.status === 'success') {
+                    showToast(data.message || `Đã xóa thành công ${selectedIds.length} sản phẩm.`);
+                    fetchProducts();
+                } else throw new Error(data.message || "Lỗi xóa hàng loạt");
+            } catch (err) {
+                showToast(err.message, true);
+            }
+        }
+
+        async function deleteAllProducts() {
+            if (!confirm("CẢNH BÁO NGUY HIỂM: Bạn có chắc chắn muốn xóa TOÀN BỘ sản phẩm trong CSDL?")) return;
+            try {
+                const res = await fetch(`${API_BASE}admin/bulk-delete/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ all: true })
+                });
+                const data = await res.json();
+                if (res.ok && data.status === 'success') {
+                    showToast(data.message || "Đã xóa sạch dữ liệu khỏi CSDL!");
+                    fetchProducts();
+                } else throw new Error(data.message || "Lỗi xóa toàn bộ CSDL");
+            } catch (err) {
+                showToast(err.message, true);
+            }
+        }
+
+        // 5. TIỆN ÍCH PHỤ
+        function fillEditForm(id) {
+            const p = globalProducts.find(item => String(item.ma_sp || item.id) === String(id));
+            if (!p) return;
+            const pid = p.ma_sp || p.id;
+            document.getElementById('edit_ma_sp').value = pid;
+            document.getElementById('display_ma_sp').value = `#${pid}`;
+            document.getElementById('edit_ten_sp').value = p.ten_sp || p.name || '';
+            document.getElementById('edit_gia_ban').value = p.gia_ban || p.price || 0;
+            document.getElementById('edit_so_luong_ton').value = p.so_luong_ton !== undefined ? p.so_luong_ton : (p.stock || 0);
+            document.getElementById('edit_ma_dm').value = p.ma_dm || (p.danh_muc ? (p.danh_muc.ma_dm || p.danh_muc) : 1);
+            document.getElementById('edit_trang_thai').value = p.trang_thai || 'DangBan';
+            document.getElementById('edit_kieu_dang').value = p.kieu_dang || p.style || '';
+            document.getElementById('edit_mo_ta').value = p.mo_ta || '';
+
+            // Lấy ảnh thô và định dạng lại cho khung xem trước
+            const rawImg = p.hinh_anh || p.image || p.duong_dan || (p.hinhanh_set && p.hinhanh_set[0] ? p.hinhanh_set[0].duong_dan : '');
+            const imgUrl = formatImageUrl(rawImg);
+
+            document.getElementById('edit_image_url').value = (rawImg && !rawImg.startsWith('data:image')) ? rawImg : '';
+            document.getElementById('edit-image-preview').src = imgUrl;
+
+            openModal('editProductModal');
+        }
+
+        function setDeleteTarget(id) {
+            productToDeleteId = id;
+            document.getElementById('delete-modal-msg').innerHTML = `Hành động này sẽ xóa vĩnh viễn sản phẩm <b>#${id}</b> khỏi CSDL.`;
+            openModal('deleteProductModal');
+        }
+
+        function setupImagePreviewListeners() {
+            ['add', 'edit'].forEach(mode => {
+                const fileInput = document.getElementById(mode === 'add' ? 'image_file' : 'edit_image_file');
+                const urlInput = document.getElementById(mode === 'add' ? 'image_url' : 'edit_image_url');
+                const preview = document.getElementById(`${mode}-image-preview`);
+
+                if (fileInput && preview) {
+                    fileInput.addEventListener('change', (e) => {
+                        const file = e.target.files[0];
+                        if (file) {
+                            const reader = new FileReader();
+                            reader.onload = (ev) => preview.src = ev.target.result;
+                            reader.readAsDataURL(file);
+                            if (urlInput) urlInput.value = '';
+                        }
+                    });
+                }
+                if (urlInput && preview) {
+                    urlInput.addEventListener('input', (e) => {
+                        if (e.target.value) {
+                            preview.src = e.target.value;
+                            if (fileInput) fileInput.value = '';
+                        }
+                    });
+                }
+            });
+        }
+
+        function resetAddForm() {
+            document.getElementById('add-product-form')?.reset();
+            const preview = document.getElementById('add-image-preview');
+            if (preview) preview.src = 'https://via.placeholder.com/200x220?text=No+Image';
+        }
+        function resetExcelForm() {
+            document.getElementById('import-excel-form')?.reset();
+            const span = document.getElementById('selected-file-name');
+            if (span) span.classList.add('d-none');
+        }
+        function showSelectedFileName(input) {
+            const span = document.getElementById('selected-file-name');
+            if (input.files[0]) { span.innerText = input.files[0].name; span.classList.remove('d-none'); }
+        }
+        function toggleCheckAll(src) { document.querySelectorAll('.item-check').forEach(c => c.checked = src.checked); updateSelectedCount(); }
+        function updateSelectedCount() {
+            const count = document.querySelectorAll('.item-check:checked').length;
+            document.getElementById('selected-count').innerText = count;
+            document.getElementById('btn-bulk-delete').disabled = (count === 0);
+        }
+        function applyFilters() {
+            const s = document.getElementById('search-input').value.toLowerCase();
+            const st = document.getElementById('filter-style').value;
+            const res = globalProducts.filter(p => {
+                const pid = String(p.ma_sp || p.id || '');
+                const ten = (p.ten_sp || p.name || '').toLowerCase();
+                const style = p.kieu_dang || p.style || '';
+                return (ten.includes(s) || pid.includes(s)) && (st === '' || style === st);
+            });
+            renderTable(res);
+        }
+        function resetFilters() { document.getElementById('search-input').value = ''; document.getElementById('filter-style').value = ''; applyFilters(); }
+        function updateKPIs(d) {
+            document.getElementById('stat-total').innerText = d.length;
+            document.getElementById('stat-active').innerText = d.filter(p => (p.so_luong_ton !== undefined ? p.so_luong_ton : (p.stock || 0)) > 0).length;
+        }
+        function showToast(msg, isErr = false) {
+            document.getElementById('toast-message').innerHTML = isErr ? `<i class="fa-solid fa-circle-exclamation me-2 text-danger"></i>${msg}` : `<i class="fa-solid fa-circle-check me-2 text-success"></i>${msg}`;
+            if (typeof bootstrap !== 'undefined' && bootstrap.Toast) {
+                bootstrap.Toast.getOrCreateInstance(document.getElementById('liveToast')).show();
+            }
+        }
+        function escapeHTML(str) { return String(str || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+        // ĐĂNG KÝ HÀM TOÀN CỤC PHỤC VỤ ONCLICK ON HTML
+        window.openModal = openModal;
+        window.closeModal = closeModal;
+        window.fillEditForm = fillEditForm;
+        window.setDeleteTarget = setDeleteTarget;
+        window.executeDeleteProduct = executeDeleteProduct;
+        window.deleteSelectedProducts = deleteSelectedProducts;
+        window.deleteAllProducts = deleteAllProducts;
+        window.applyFilters = applyFilters;
+        window.resetFilters = resetFilters;
+        window.toggleCheckAll = toggleCheckAll;
+        window.updateSelectedCount = updateSelectedCount;
+        window.showSelectedFileName = showSelectedFileName;
+    </script>
+</body>
+
+</html>

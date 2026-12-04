@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Ký - REFASH Studio</title>
+    <link rel="shortcut icon" href="#">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        body { background-color: #fafafa; }
+        .auth-container { max-width: 520px; margin: 100px auto 60px; }
+        .auth-card { border: 1px solid var(--border-light); background: #ffffff; padding: 40px; border-radius: 4px; }
+        .form-control-editorial { border: 1px solid var(--border-light); padding: 12px 16px; font-size: 0.85rem; border-radius: 2px; background-color: #ffffff; }
+        .form-control-editorial:focus { border-color: #111111; box-shadow: none; }
+        .password-group { position: relative; }
+        .toggle-password-btn { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #888888; cursor: pointer; font-size: 0.9rem; padding: 0; z-index: 10; }
+        .step-indicator { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.15em; color: var(--text-muted); text-transform: uppercase; }
+        .btn-editorial-dark { background: #111111; color: #ffffff; border: 1px solid #111111; padding: 14px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; width: 100%; transition: all 0.3s ease; }
+        .btn-editorial-dark:hover { background: #333333; color: #ffffff; }
+        .btn-editorial-outline { background: transparent; color: #111111; border: 1px solid var(--border-light); padding: 12px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; width: 100%; transition: all 0.3s ease; }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER OVERLAY CỐ ĐỊNH -->
+    <header class="editorial-header px-4 py-3 border-bottom position-fixed top-0 start-0 w-100 bg-white" style="z-index: 1000;">
+        <div class="text-center w-100">
+            <a href="home.html" class="brand-logo-editorial text-dark">
+                REFASH <span class="serif-accent">Studio</span>
+            </a>
+        </div>
+    </header>
+
+    <div class="container auth-container">
+        <div class="auth-card">
+            
+            <!-- THÔNG BÁO LỖI / THÀNH CÔNG NGOÀI CÙNG (KHÔNG BỊ ẨN KHỎI GIAO DIỆN) -->
+            <div id="alertMessage" class="alert d-none fs-7 py-2 px-3 mb-4 text-center fw-medium border-0" role="alert"></div>
+
+            <!-- BƯỚC 1: THÔNG TIN TÀI KHOẢN -->
+            <div id="step-1-box">
+                <div class="text-center mb-4">
+                    <span class="step-indicator">Bước 1 / 2 • Tạo Tài Khoản</span>
+                    <h4 class="fw-bold text-dark text-uppercase tracking-wider mt-1 fs-5">Tham Gia REFASH</h4>
+                </div>
+
+                <form id="form-step-1" onsubmit="validateAndNextStep(event)">
+                    <div class="mb-3">
+                        <label class="form-label fs-8 text-uppercase fw-semibold text-muted">Tên đăng nhập (Username) *</label>
+                        <input type="text" class="form-control form-control-editorial" id="reg-username" required placeholder="Nhập username">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fs-8 text-uppercase fw-semibold text-muted">Email *</label>
+                        <input type="email" class="form-control form-control-editorial" id="reg-email" required placeholder="example@domain.com">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fs-8 text-uppercase fw-semibold text-muted">Mật khẩu *</label>
+                        <div class="password-group">
+                            <input type="password" class="form-control form-control-editorial pe-5" id="reg-password" required placeholder="Tối thiểu 6 ký tự">
+                            <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('reg-password', 'eye-icon-1')">
+                                <i class="fa-regular fa-eye" id="eye-icon-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fs-8 text-uppercase fw-semibold text-muted">Họ và tên *</label>
+                        <input type="text" class="form-control form-control-editorial" id="reg-fullname" required placeholder="Nguyễn Văn A">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fs-8 text-uppercase fw-semibold text-muted">Số điện thoại</label>
+                        <input type="tel" class="form-control form-control-editorial" id="reg-phone" placeholder="0901234567">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fs-8 text-uppercase fw-semibold text-muted">Địa chỉ giao hàng</label>
+                        <input type="text" class="form-control form-control-editorial" id="reg-address" placeholder="Số nhà, đường, quận/huyện, thành phố">
+                    </div>
+
+                    <button type="submit" class="btn-editorial-dark mb-3" id="btn-next-step">
+                        Tiếp Theo: Khảo Sát Vóc Dáng <i class="fa-solid fa-arrow-right ms-2 fs-8"></i>
+                    </button>
+                    <div class="text-center fs-7 text-muted">Đã có tài khoản? <a href="login.html" class="text-dark fw-bold text-decoration-none">Đăng nhập</a></div>
+                </form>
+            </div>
+
+            <!-- BƯỚC 2: KHẢO SÁT VÓC DÁNG -->
+            <div id="step-2-box" class="d-none">
+                <div class="text-center mb-4">
+                    <span class="step-indicator">Bước 2 / 2 • Khảo Sát Phong Cách</span>
+                    <h4 class="fw-bold text-dark text-uppercase tracking-wider mt-1 fs-5">Cá Nhân Hóa Trải Nghiệm</h4>
+                    <p class="text-muted fs-8 mb-0">Giúp AI đưa ra đề xuất trang phục chuẩn xác nhất dành cho bạn</p>
+                </div>
+
+                <form id="form-step-2" onsubmit="submitRegister(event)">
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fs-8 text-uppercase fw-semibold text-muted">Dáng người</label>
+                            <select class="form-select form-control-editorial" id="reg-shape">
+                                <option value="hourglass">Đồng hồ cát</option>
+                                <option value="rectangle">Thước kẻ / Chữ nhật</option>
+                                <option value="pear">Quả lê</option>
+                                <option value="inverted_triangle">Tam giác ngược</option>
+                                <option value="apple">Quả táo</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fs-8 text-uppercase fw-semibold text-muted">Sắc tố da</label>
+                            <select class="form-select form-control-editorial" id="reg-skin">
+                                <option value="fair">Da sáng / Trắng</option>
+                                <option value="medium" selected>Da trung tính</option>
+                                <option value="dark">Da ngăm / Sẫm màu</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fs-8 text-uppercase fw-semibold text-muted">Chiều cao (cm)</label>
+                            <input type="number" class="form-control form-control-editorial" id="reg-height" value="165">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fs-8 text-uppercase fw-semibold text-muted">Cân nặng (kg)</label>
+                            <input type="number" class="form-control form-control-editorial" id="reg-weight" value="52">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fs-8 text-uppercase fw-semibold text-muted">Phong cách yêu thích</label>
+                        <select class="form-select form-control-editorial" id="reg-style">
+                            <option value="Minimalist">Tối giản (Minimalist)</option>
+                            <option value="Streetwear">Phố thị (Streetwear)</option>
+                            <option value="Elegant">Thanh lịch (Elegant)</option>
+                            <option value="Casual">Thường ngày (Casual)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn-editorial-dark mb-2" id="btn-submit-reg">Hoàn Tất Đăng Ký</button>
+                    <button type="button" class="btn-editorial-outline mb-3" onclick="submitRegister(event, true)">Bỏ qua bước khảo sát</button>
+                    
+                    <div class="text-center pt-2 border-top">
+                        <button type="button" class="btn btn-link text-dark fs-8 text-uppercase tracking-wider fw-bold text-decoration-none p-0" onclick="backToStep1()">
+                            <i class="fa-solid fa-arrow-left me-1"></i> Quay lại sửa thông tin tài khoản
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        function showAlert(msg, type = 'danger') {
+            const alertBox = document.getElementById('alertMessage');
+            alertBox.className = `alert alert-${type} text-center fw-medium border-0`;
+            alertBox.innerText = msg;
+            alertBox.classList.remove('d-none');
+        }
+
+        function hideAlert() {
+            document.getElementById('alertMessage').classList.add('d-none');
+        }
+
+        function togglePasswordVisibility(inputId, iconId) {
+            const pwdInput = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (pwdInput.type === 'password') {
+                pwdInput.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                pwdInput.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        async function validateAndNextStep(e) {
+            e.preventDefault();
+            hideAlert();
+
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const btnNext = document.getElementById('btn-next-step');
+
+            if (username.length < 3) {
+                showAlert('Tên đăng nhập phải có ít nhất 3 ký tự!');
+                return;
+            }
+
+            if (password.length < 6) {
+                showAlert('Mật khẩu phải chứa ít nhất 6 ký tự!');
+                return;
+            }
+
+            btnNext.disabled = true;
+            btnNext.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang kiểm tra...';
+
+            try {
+                const res = await fetch('http://127.0.0.1:8000/api/accounts/check-username/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: username })
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.status === 'success') {
+                    document.getElementById('step-1-box').classList.add('d-none');
+                    document.getElementById('step-2-box').classList.remove('d-none');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else {
+                    showAlert(data.message || 'Tên đăng nhập này đã có người sử dụng!');
+                }
+            } catch (err) {
+                // Nếu API check-username chưa gọi được, tạm thời cho qua bước 2
+                document.getElementById('step-1-box').classList.add('d-none');
+                document.getElementById('step-2-box').classList.remove('d-none');
+            } finally {
+                btnNext.disabled = false;
+                btnNext.innerHTML = 'Tiếp Theo: Khảo Sát Vóc Dáng <i class="fa-solid fa-arrow-right ms-2 fs-8"></i>';
+            }
+        }
+
+        function backToStep1() {
+            hideAlert();
+            document.getElementById('step-2-box').classList.add('d-none');
+            document.getElementById('step-1-box').classList.remove('d-none');
+        }
+
+        async function submitRegister(e, skipSurvey = false) {
+            if (e) e.preventDefault();
+            hideAlert();
+
+            const btnSubmit = document.getElementById('btn-submit-reg');
+
+            const payload = {
+                username: document.getElementById('reg-username').value.trim(),
+                email: document.getElementById('reg-email').value.trim(),
+                password: document.getElementById('reg-password').value,
+                ho_ten: document.getElementById('reg-fullname').value.trim(),
+                so_dien_thoai: document.getElementById('reg-phone').value.trim(),
+                dia_chi: document.getElementById('reg-address').value.trim(),
+                
+                body_shape: skipSurvey ? 'hourglass' : document.getElementById('reg-shape').value,
+                skin_tone: skipSurvey ? 'medium' : document.getElementById('reg-skin').value,
+                chieu_cao: skipSurvey ? 160 : parseFloat(document.getElementById('reg-height').value || 160),
+                can_nang: skipSurvey ? 50 : parseFloat(document.getElementById('reg-weight').value || 50),
+                phong_cach_yeu_thich: skipSurvey ? 'Minimalist' : document.getElementById('reg-style').value
+            };
+
+            btnSubmit.disabled = true;
+            btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang tạo tài khoản...';
+
+            try {
+                const res = await fetch('http://127.0.0.1:8000/api/accounts/register/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await res.json();
+
+                if (res.ok && result.status === 'success') {
+                    showAlert('Tạo tài khoản thành công! Đang chuyển sang trang đăng nhập...', 'dark');
+
+                    document.getElementById('step-1-box').classList.add('d-none');
+                    document.getElementById('step-2-box').classList.add('d-none');
+
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 1500);
+                } else {
+                    showAlert(result.message || 'Đăng ký thất bại. Tên đăng nhập có thể đã bị trùng!');
+                    btnSubmit.disabled = false;
+                    btnSubmit.innerHTML = 'Hoàn Tất Đăng Ký';
+                    backToStep1(); // Cho quay về bước 1 để thấy lỗi và đổi Username
+                }
+            } catch(err) {
+                showAlert('Không thể kết nối đến máy chủ Django!');
+                btnSubmit.disabled = false;
+                btnSubmit.innerHTML = 'Hoàn Tất Đăng Ký';
+            }
+        }
+    </script>
+</body>
+</html>

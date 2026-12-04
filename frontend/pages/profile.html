@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hồ Sơ Cá Nhân - REFASH Studio</title>
+    <link rel="shortcut icon" href="#">
+
+    <!-- Bootstrap 5 CSS & FontAwesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- FILE CSS RIÊNG DỰ ÁN -->
+    <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        .profile-page-wrapper {
+            padding-top: 120px;
+            padding-bottom: 80px;
+            max-width: 820px;
+        }
+
+        .profile-card {
+            border: 1px solid var(--border-light);
+            background: #ffffff;
+            padding: 45px;
+            border-radius: 0;
+        }
+
+        .form-control-editorial {
+            border: 1px solid var(--border-light);
+            padding: 12px 16px;
+            font-size: 0.82rem;
+            border-radius: 0;
+            text-transform: none;
+            letter-spacing: 0.03em;
+        }
+
+        .form-control-editorial:focus {
+            border-color: #000000;
+            box-shadow: none;
+            outline: none;
+        }
+
+        .section-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 10px;
+            margin-bottom: 24px;
+            color: #000000;
+        }
+
+        .btn-editorial-dark {
+            background: #000000;
+            color: #ffffff;
+            border: 1px solid #000000;
+            padding: 14px 36px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            border-radius: 0;
+            transition: all 0.3s ease;
+        }
+
+        .btn-editorial-dark:hover {
+            background: #333333;
+            color: #ffffff;
+        }
+
+        .btn-editorial-outline-danger {
+            background: transparent;
+            color: #000000;
+            border: 1px solid #000000;
+            padding: 12px 28px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            border-radius: 0;
+            transition: all 0.3s ease;
+        }
+
+        .btn-editorial-outline-danger:hover {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        /* KHỐI WORKSPACE CHO ADMIN */
+        .admin-workspace-card {
+            border: 1px solid #000000;
+            background: #fafafa;
+            padding: 30px;
+            border-radius: 0;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+
+<body class="bg-white">
+
+    <!-- CON TRỎ CHUỘT THỜI TRANG XA XỈ (CUSTOM CURSOR) -->
+    <div class="custom-cursor" id="customCursor"></div>
+
+    <!-- LỚP PHỦ NỀN MỜ KHI MỞ DRAWER -->
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeAllDrawers()"></div>
+
+    <!-- ==================== HEADER NAVBAR (LOUIS VUITTON STYLE) ==================== -->
+    <header class="lv-header-bar scrolled" id="lv-header">
+        <div class="d-flex align-items-center gap-4">
+            <button class="nav-btn" type="button" onclick="openMenuDrawer()">
+                <i class="fa-solid fa-bars me-2"></i> Danh Mục
+            </button>
+            <button class="nav-btn" type="button" onclick="openSearchDrawer()">
+                <i class="fa-solid fa-magnifying-glass me-2"></i> Tìm Kiếm
+            </button>
+        </div>
+
+        <a href="home.html" class="lv-brand-logo">
+            REFASH <span>Studio</span>
+        </a>
+
+        <div class="d-flex align-items-center gap-4">
+            <a href="my-orders.html" class="nav-link-icon d-none d-md-inline-block">Đơn Hàng</a>
+            <a href="profile.html" class="nav-link-icon" title="Tài khoản">
+                <i class="fa-regular fa-user fs-6"></i>
+            </a>
+            <a href="cart.html" class="nav-link-icon" title="Giỏ hàng">
+                <i class="fa-solid fa-bag-shopping fs-6"></i>
+                <span class="badge-cart-count" id="cart-count-badge">0</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- ==================== MENU DRAWER NỀN TRẮNG ==================== -->
+    <div class="custom-menu-drawer" id="customMenuDrawer">
+        <div class="lv-drawer-header d-flex justify-content-between align-items-center">
+            <a href="home.html" class="text-dark text-decoration-none fs-6 fw-bold tracking-widest text-uppercase">
+                REFASH <span class="serif-accent text-muted fw-normal italic ms-1">Studio</span>
+            </a>
+            <button class="btn-drawer-close" onclick="closeAllDrawers()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="lv-drawer-body">
+            <!-- BỘ SƯU TẬP THỜI TRANG -->
+            <div class="drawer-section-title">BỘ SƯU TẬP</div>
+            <ul class="drawer-menu-list">
+                <li><a href="home.html#section-streetwear">Streetwear Edit</a></li>
+                <li><a href="home.html#section-minimalist">Phong Cách Tối Giản</a></li>
+                <li><a href="home.html#product-section">Tất Cả Sản Phẩm</a></li>
+            </ul>
+
+            <!-- CÁ NHÂN HÓA AI -->
+            <div class="drawer-section-title">TƯ VẤN THỜI TRANG AI</div>
+            <ul class="drawer-menu-list">
+                <li><a href="onboarding.html">Hồ Sơ Vóc Dáng & Sắc Tố Da</a></li>
+                <li><a href="outfit.html">Gợi Ý Phối Đồ Outfit</a></li>
+            </ul>
+
+            <!-- DỊCH VỤ KHÁCH HÀNG -->
+            <div class="drawer-section-title">DỊCH VỤ KHÁCH HÀNG</div>
+            <ul class="drawer-menu-list">
+                <li><a href="my-orders.html">Lịch Sử Đơn Hàng</a></li>
+                <li><a href="profile.html" id="drawer-username-link">Tài Khoản Cá Nhân</a></li>
+            </ul>
+
+            <!-- ĐĂNG XUẤT -->
+            <div class="pt-4 border-top border-light-subtle">
+                <a href="#" onclick="logoutUser()"
+                    class="text-muted text-decoration-none fs-9 text-uppercase tracking-widest fw-semibold">
+                    Đăng Xuất
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SEARCH DRAWER ==================== -->
+    <div class="custom-search-drawer" id="customSearchDrawer">
+        <div class="container h-100 d-flex flex-column justify-content-center">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fs-9 text-uppercase tracking-widest fw-bold text-muted">Tìm kiếm trong bộ sưu tập</span>
+                <button class="btn border-0 text-dark fs-5" onclick="closeAllDrawers()"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="input-group border-bottom border-dark">
+                <span class="input-group-text bg-transparent border-0 ps-0"><i
+                        class="fa-solid fa-magnifying-glass fs-5"></i></span>
+                <input type="text" id="navbar-search-input"
+                    class="form-control border-0 fs-5 rounded-0 text-uppercase fw-semibold ps-2"
+                    placeholder="Nhập tên trang phục, kiểu dáng..."
+                    onkeypress="if(event.key==='Enter') window.location.href='home.html?q='+this.value">
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-4" style="z-index: 1090;">
+        <div id="liveToast" class="toast align-items-center border-0 toast-editorial bg-dark text-white rounded-0"
+            role="alert">
+            <div class="d-flex">
+                <div class="toast-body fw-medium fs-7" id="toast-message"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <main class="container profile-page-wrapper">
+        <div class="text-center mb-5">
+            <span class="text-uppercase text-muted fs-8 fw-semibold tracking-widest d-block mb-1">ACCOUNT
+                SETTINGS</span>
+            <h3 class="fw-bold text-dark text-uppercase tracking-wider fs-4">HỒ SƠ CÁ NHÂN & KHẢO SÁT PHONG CÁCH</h3>
+        </div>
+
+        <!-- CỔNG QUẢN TRỊ ADMIN (CHỈ HIỂN THỊ KHI TÀI KHOẢN LÀ ADMIN/STAFF) -->
+        <div id="admin-workspace-card" class="admin-workspace-card d-none">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div>
+                    <span class="fs-9 text-uppercase tracking-widest text-muted fw-bold d-block mb-1">SYSTEM
+                        WORKSPACE</span>
+                    <h5 class="fw-bold text-uppercase fs-6 mb-0 text-dark">CỔNG QUẢN TRỊ HỆ THỐNG (ADMIN PORTAL)</h5>
+                </div>
+                <span class="badge bg-dark text-white rounded-0 fs-9 tracking-widest px-3 py-2 text-uppercase">ADMIN
+                    PRIVILEGE</span>
+            </div>
+            <p class="fs-8 text-muted mb-3">Truy cập nhanh các công cụ điều hành hệ thống, quản lý doanh thu và phân
+                phối đơn hàng.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="admin-dashboard.html"
+                    class="btn btn-dark btn-sm rounded-0 text-uppercase fs-9 px-3 py-2 fw-bold tracking-wider">
+                    <i class="fa-solid fa-chart-line me-1"></i> Dashboard Báo Cáo
+                </a>
+                <a href="admin-orders.html"
+                    class="btn btn-outline-dark btn-sm rounded-0 text-uppercase fs-9 px-3 py-2 fw-bold tracking-wider">
+                    <i class="fa-solid fa-boxes-packing me-1"></i> Quản Lý Đơn Hàng
+                </a>
+                <a href="shipper-orders.html"
+                    class="btn btn-outline-dark btn-sm rounded-0 text-uppercase fs-9 px-3 py-2 fw-bold tracking-wider">
+                    <i class="fa-solid fa-truck-fast me-1"></i> Cổng Vận Chuyển Shipper
+                </a>
+            </div>
+        </div>
+
+        <div class="profile-card">
+            <form id="profile-form" onsubmit="saveProfile(event)">
+
+                <!-- KHỐI 1: THÔNG TIN CÁ NHÂN & GIAO HÀNG -->
+                <div class="section-title"><i class="fa-regular fa-user me-2"></i>1. THÔNG TIN TÀI KHOẢN & GIAO HÀNG
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fs-8 text-uppercase fw-semibold text-muted tracking-wider">Họ và
+                            tên</label>
+                        <input type="text" class="form-control form-control-editorial" id="prof-fullname" required
+                            placeholder="Nhập họ và tên">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fs-8 text-uppercase fw-semibold text-muted tracking-wider">Số điện
+                            thoại</label>
+                        <input type="tel" class="form-control form-control-editorial" id="prof-phone"
+                            placeholder="0901234567">
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fs-8 text-uppercase fw-semibold text-muted tracking-wider">Địa chỉ nhận
+                        hàng mặc định</label>
+                    <textarea class="form-control form-control-editorial" id="prof-address" rows="2"
+                        placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố"></textarea>
+                </div>
+
+                <!-- KHỐI 2: KHẢO SÁT VÓC DÁNG & PHONG CÁCH -->
+                <div class="section-title mt-5"><i class="fa-solid fa-sliders me-2"></i>2. CHỈ SỐ VÓC DÁNG & CÁ NHÂN HÓA
+                    AI</div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fs-8 text-uppercase fw-semibold text-muted tracking-wider">Dáng
+                            người</label>
+                        <select class="form-select form-control-editorial" id="prof-shape">
+                            <option value="hourglass">Đồng hồ cát</option>
+                            <option value="rectangle">Thước kẻ / Chữ nhật</option>
+                            <option value="pear">Quả lê</option>
+                            <option value="inverted_triangle">Tam giác ngược</option>
+                            <option value="apple">Quả táo</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fs-8 text-uppercase fw-semibold text-muted tracking-wider">Sắc tố
+                            da</label>
+                        <select class="form-select form-control-editorial" id="prof-skin">
+                            <option value="fair">Da sáng / Trắng</option>
+                            <option value="medium">Da trung tính</option>
+                            <option value="dark">Da ngăm / Sắc tố trầm</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fs-8 text-uppercase fw-semibold text-muted tracking-wider">Chiều cao
+                            (cm)</label>
+                        <input type="number" class="form-control form-control-editorial" id="prof-height"
+                            placeholder="165">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fs-8 text-uppercase fw-semibold text-muted tracking-wider">Cân nặng
+                            (kg)</label>
+                        <input type="number" class="form-control form-control-editorial" id="prof-weight"
+                            placeholder="52">
+                    </div>
+                </div>
+
+                <div class="mb-5">
+                    <label class="form-label fs-8 text-uppercase fw-semibold text-muted tracking-wider">Phong cách yêu
+                        thích</label>
+                    <select class="form-select form-control-editorial" id="prof-style">
+                        <option value="Minimalist">Tối giản (Minimalist)</option>
+                        <option value="Streetwear">Phố thị (Streetwear)</option>
+                        <option value="Elegant">Thanh lịch (Elegant)</option>
+                        <option value="Casual">Thường ngày (Casual)</option>
+                    </select>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-4 border-top">
+                    <button type="button" class="btn-editorial-outline-danger" onclick="logoutUser()">
+                        <i class="fa-solid fa-arrow-right-from-bracket me-2"></i> ĐĂNG XUẤT
+                    </button>
+                    <button type="submit" class="btn-editorial-dark" id="btn-save-profile">LƯU THAY ĐỔI HỒ SƠ</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- FOOTER KHÁCH HÀNG -->
+    <footer class="bg-dark text-white pt-5 pb-4 mt-5 border-top border-secondary">
+        <div class="container">
+            <div class="row g-4">
+                <!-- Cột 1: Thương hiệu -->
+                <div class="col-12 col-md-4">
+                    <h4 class="fw-bold tracking-widest text-uppercase text-white mb-3">REFASH</h4>
+                    <p class="fs-8 text-secondary">Thương hiệu thời trang cao cấp định hình phong cách tối giản và hiện
+                        đại. Mang đến trải nghiệm mua sắm xa xỉ và độc bản.</p>
+                </div>
+                <!-- Cột 2: Danh mục -->
+                <div class="col-6 col-md-2">
+                    <h6 class="fs-8 fw-bold text-uppercase tracking-wider mb-3">Khám Phá</h6>
+                    <ul class="list-unstyled fs-8">
+                        <li class="mb-2"><a href="home.html" class="text-secondary text-decoration-none">Bộ Sưu Tập
+                                Mới</a></li>
+                        <li class="mb-2"><a href="outfit.html" class="text-secondary text-decoration-none">Gợi Ý AI
+                                Outfits</a></li>
+                        <li class="mb-2"><a href="home.html" class="text-secondary text-decoration-none">Sản Phẩm Bán
+                                Chạy</a></li>
+                    </ul>
+                </div>
+                <!-- Cột 3: Hỗ trợ -->
+                <div class="col-6 col-md-3">
+                    <h6 class="fs-8 fw-bold text-uppercase tracking-wider mb-3">Hỗ Trợ Khách Hàng</h6>
+                    <ul class="list-unstyled fs-8">
+                        <li class="mb-2"><a href="#" class="text-secondary text-decoration-none">Chính Sách Đổi Trả</a>
+                        </li>
+                        <li class="mb-2"><a href="#" class="text-secondary text-decoration-none">Hướng Dẫn Chọn Size</a>
+                        </li>
+                        <li class="mb-2"><a href="#" class="text-secondary text-decoration-none">Bảo Mật Thông Tin</a>
+                        </li>
+                    </ul>
+                </div>
+                <!-- Cột 4: Liên hệ -->
+                <div class="col-12 col-md-3">
+                    <h6 class="fs-8 fw-bold text-uppercase tracking-wider mb-3">Liên Hệ</h6>
+                    <p class="fs-8 text-secondary mb-1"><i class="fa-solid fa-location-dot me-2"></i>123 Nguyễn Huệ,
+                        Q.1, TP.HCM</p>
+                    <p class="fs-8 text-secondary mb-1"><i class="fa-solid fa-envelope me-2"></i>contact@refash.com</p>
+                    <p class="fs-8 text-secondary"><i class="fa-solid fa-phone me-2"></i>+84 900 123 456</p>
+                </div>
+            </div>
+            <div class="border-top border-secondary pt-3 mt-4 text-center">
+                <span class="fs-9 text-secondary tracking-widest text-uppercase">© 2026 REFASH STUDIO. ALL RIGHTS
+                    RESERVED.</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- BOOTSTRAP 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/bootstrap.bundle.min.js"></script>
+
+    <script>
+        let currentUserId = 0;
+        let currentUser = null;
+
+        // Xử lý Drawer Menu & Search
+        function openMenuDrawer() {
+            closeAllDrawers();
+            document.getElementById('customMenuDrawer').classList.add('open');
+            document.getElementById('drawerBackdrop').classList.add('show');
+        }
+
+        function openSearchDrawer() {
+            closeAllDrawers();
+            document.getElementById('customSearchDrawer').classList.add('open');
+            document.getElementById('drawerBackdrop').classList.add('show');
+            setTimeout(() => {
+                const input = document.getElementById('navbar-search-input');
+                if (input) input.focus();
+            }, 100);
+        }
+
+        function closeAllDrawers() {
+            const menuDrawer = document.getElementById('customMenuDrawer');
+            const searchDrawer = document.getElementById('customSearchDrawer');
+            const backdrop = document.getElementById('drawerBackdrop');
+            if (menuDrawer) menuDrawer.classList.remove('open');
+            if (searchDrawer) searchDrawer.classList.remove('open');
+            if (backdrop) backdrop.classList.remove('show');
+        }
+
+        // Custom Cursor tracking
+        const cursor = document.getElementById('customCursor');
+        if (cursor) {
+            document.addEventListener('mousemove', (e) => {
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+            });
+        }
+
+        function showToast(msg) {
+            const toastEl = document.getElementById('liveToast');
+            const toastMsg = document.getElementById('toast-message');
+            if (!toastEl || !toastMsg) return;
+            toastMsg.innerText = msg;
+            try {
+                const toast = bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 2200 });
+                toast.show();
+            } catch (e) { }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const userStr = localStorage.getItem('currentUser') || localStorage.getItem('user');
+            if (!userStr) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            try {
+                currentUser = JSON.parse(userStr);
+                currentUserId = parseInt(currentUser.id || currentUser.ma_nd || 0);
+
+                const username = (currentUser.username || 'ACCOUNT').toUpperCase();
+                const drawerUsernameEl = document.getElementById('drawer-username-link');
+                if (drawerUsernameEl) drawerUsernameEl.innerText = `TÀI KHOẢN (${username})`;
+
+                // Kiểm tra quyền Admin / Staff để hiển thị Admin Workspace Card
+                const isStaff = Boolean(currentUser.is_staff || currentUser.is_superuser || (currentUser.username && currentUser.username.toLowerCase().includes('admin')));
+                if (isStaff) {
+                    const adminCard = document.getElementById('admin-workspace-card');
+                    if (adminCard) adminCard.classList.remove('d-none');
+                }
+            } catch (e) { }
+
+            if (currentUserId > 0) {
+                await loadProfileData();
+                await fetchCartCount(currentUserId);
+            }
+        });
+
+        async function fetchCartCount(userId) {
+            if (!userId) return;
+            try {
+                const res = await fetch(`http://127.0.0.1:8000/api/products/cart/${userId}/`);
+                const result = await res.json();
+                if (res.ok && result.status === 'success') {
+                    const badge = document.getElementById('cart-count-badge');
+                    if (badge) badge.innerText = result.total_items || 0;
+                }
+            } catch (e) { }
+        }
+
+        async function loadProfileData() {
+            try {
+                const res = await fetch(`http://127.0.0.1:8000/api/accounts/profile/${currentUserId}/`);
+                const result = await res.json();
+
+                if (res.ok && result.status === 'success') {
+                    const p = (result.data && result.data.profile) ? result.data.profile : (result.profile || {});
+
+                    document.getElementById('prof-fullname').value = p.ho_ten || '';
+                    document.getElementById('prof-phone').value = p.so_dien_thoai || '';
+                    document.getElementById('prof-address').value = p.dia_chi || '';
+
+                    document.getElementById('prof-shape').value = p.body_shape || 'hourglass';
+                    document.getElementById('prof-skin').value = p.skin_tone || 'medium';
+                    document.getElementById('prof-height').value = p.chieu_cao || 160;
+                    document.getElementById('prof-weight').value = p.can_nang || 50;
+                    document.getElementById('prof-style').value = p.phong_cach_yeu_thich || 'Minimalist';
+                }
+            } catch (e) {
+                showToast('Không thể tải thông tin hồ sơ!');
+            }
+        }
+
+        async function saveProfile(e) {
+            e.preventDefault();
+
+            const btnSave = document.getElementById('btn-save-profile');
+            btnSave.disabled = true;
+            btnSave.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>ĐANG LƯU...';
+
+            const payload = {
+                user_id: currentUserId,
+                ho_ten: document.getElementById('prof-fullname').value.trim(),
+                so_dien_thoai: document.getElementById('prof-phone').value.trim(),
+                dia_chi: document.getElementById('prof-address').value.trim(),
+                body_shape: document.getElementById('prof-shape').value,
+                skin_tone: document.getElementById('prof-skin').value,
+                chieu_cao: parseFloat(document.getElementById('prof-height').value || 160),
+                can_nang: parseFloat(document.getElementById('prof-weight').value || 50),
+                phong_cach_yeu_thich: document.getElementById('prof-style').value
+            };
+
+            try {
+                const res = await fetch(`http://127.0.0.1:8000/api/accounts/profile/${currentUserId}/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await res.json();
+
+                if (res.ok && result.status === 'success') {
+                    showToast('Cập nhật hồ sơ thành công!');
+                } else {
+                    showToast(result.message || 'Lỗi cập nhật hồ sơ!');
+                }
+            } catch (e) {
+                showToast('Không thể kết nối đến máy chủ!');
+            } finally {
+                btnSave.disabled = false;
+                btnSave.innerText = 'LƯU THAY ĐỔI HỒ SƠ';
+            }
+        }
+
+        function logoutUser() {
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('user');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+
+</html>

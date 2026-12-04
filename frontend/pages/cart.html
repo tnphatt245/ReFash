@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ Hàng - REFASH Studio</title>
+    <link rel="shortcut icon" href="#">
+
+    <!-- Bootstrap 5 CSS & FontAwesome Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- FILE CSS CHUNG DỰ ÁN -->
+    <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        body {
+            background-color: #ffffff;
+        }
+
+        .cart-wrapper {
+            padding-top: 120px;
+            padding-bottom: 80px;
+        }
+
+        .cart-table th {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            border-bottom: 1px solid var(--border-light, #e5e5e5);
+            padding-bottom: 16px;
+            color: #000000;
+        }
+
+        .cart-table td {
+            padding: 24px 0;
+            border-bottom: 1px solid var(--border-light, #f0f0f0);
+        }
+
+        .cart-item-img {
+            width: 85px;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 0 !important;
+            background-color: #f5f5f5;
+        }
+
+        .qty-control-box {
+            display: inline-flex;
+            align-items: center;
+            border: 1px solid #000000;
+            background: #ffffff;
+            border-radius: 0 !important;
+        }
+
+        .qty-btn {
+            border: none;
+            background: transparent;
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: #000000;
+            transition: all 0.2s ease;
+        }
+
+        .qty-btn:hover {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .summary-card {
+            border: 1px solid #000000;
+            background: #ffffff;
+            padding: 36px 30px;
+            border-radius: 0 !important;
+            position: sticky;
+            top: 110px;
+        }
+
+        .btn-editorial-dark {
+            background: #000000;
+            color: #ffffff;
+            border: 1px solid #000000;
+            padding: 14px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            width: 100%;
+            border-radius: 0 !important;
+            transition: all 0.3s ease;
+        }
+
+        .btn-editorial-dark:hover:not(:disabled) {
+            background: #333333;
+            color: #ffffff;
+        }
+
+        .btn-editorial-dark:disabled {
+            background: #888888;
+            border-color: #888888;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+
+<body class="bg-white">
+
+    <!-- CON TRỎ CHUỘT THỜI TRANG XA XỈ (CUSTOM CURSOR) -->
+    <div class="custom-cursor" id="customCursor"></div>
+
+    <!-- LỚP PHỦ NỀN MỜ KHI MỞ DRAWER -->
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeAllDrawers()"></div>
+
+    <!-- ==================== HEADER NAVBAR (LOUIS VUITTON STYLE) ==================== -->
+    <header class="lv-header-bar scrolled" id="lv-header">
+        <div class="d-flex align-items-center gap-4">
+            <button class="nav-btn" type="button" onclick="openMenuDrawer()">
+                <i class="fa-solid fa-bars me-2"></i> Danh Mục
+            </button>
+            <button class="nav-btn" type="button" onclick="openSearchDrawer()">
+                <i class="fa-solid fa-magnifying-glass me-2"></i> Tìm Kiếm
+            </button>
+        </div>
+
+        <a href="home.html" class="lv-brand-logo">
+            REFASH <span>Studio</span>
+        </a>
+
+        <div class="d-flex align-items-center gap-4">
+            <a href="my-orders.html" class="nav-link-icon d-none d-md-inline-block">Đơn Hàng</a>
+            <a href="profile.html" class="nav-link-icon" title="Tài khoản">
+                <i class="fa-regular fa-user fs-6"></i>
+            </a>
+            <a href="cart.html" class="nav-link-icon fw-bold" title="Giỏ hàng">
+                <i class="fa-solid fa-bag-shopping fs-6"></i>
+                <span class="badge-cart-count" id="cart-count-badge">0</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- ==================== MENU DRAWER NỀN TRẮNG ==================== -->
+    <div class="custom-menu-drawer" id="customMenuDrawer">
+        <div class="lv-drawer-header d-flex justify-content-between align-items-center">
+            <a href="home.html" class="text-dark text-decoration-none fs-6 fw-bold tracking-widest text-uppercase">
+                REFASH <span class="serif-accent text-muted fw-normal italic ms-1">Studio</span>
+            </a>
+            <button class="btn-drawer-close" onclick="closeAllDrawers()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="lv-drawer-body">
+            <!-- BỘ SƯU TẬP THỜI TRANG -->
+            <div class="drawer-section-title">BỘ SƯU TẬP</div>
+            <ul class="drawer-menu-list">
+                <li><a href="home.html#section-streetwear">Streetwear Edit</a></li>
+                <li><a href="home.html#section-minimalist">Phong Cách Tối Giản</a></li>
+                <li><a href="home.html#product-section">Tất Cả Sản Phẩm</a></li>
+            </ul>
+
+            <!-- CÁ NHÂN HÓA AI -->
+            <div class="drawer-section-title">TƯ VẤN THỜI TRANG AI</div>
+            <ul class="drawer-menu-list">
+                <li><a href="onboarding.html">Hồ Sơ Vóc Dáng & Sắc Tố Da</a></li>
+                <li><a href="outfit.html">Gợi Ý Phối Đồ Outfit</a></li>
+            </ul>
+
+            <!-- DỊCH VỤ KHÁCH HÀNG -->
+            <div class="drawer-section-title">DỊCH VỤ KHÁCH HÀNG</div>
+            <ul class="drawer-menu-list">
+                <li><a href="my-orders.html">Lịch Sử Đơn Hàng</a></li>
+                <li><a href="profile.html" id="drawer-username-link">Tài Khoản Cá Nhân</a></li>
+            </ul>
+
+            <!-- ĐĂNG XUẤT -->
+            <div class="pt-4 border-top border-light-subtle">
+                <a href="#" onclick="logoutUser()"
+                    class="text-muted text-decoration-none fs-9 text-uppercase tracking-widest fw-semibold">
+                    Đăng Xuất
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SEARCH DRAWER ==================== -->
+    <div class="custom-search-drawer" id="customSearchDrawer">
+        <div class="container h-100 d-flex flex-column justify-content-center">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fs-9 text-uppercase tracking-widest fw-bold text-muted">Tìm kiếm trong bộ sưu tập</span>
+                <button class="btn border-0 text-dark fs-5" onclick="closeAllDrawers()"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="input-group border-bottom border-dark">
+                <span class="input-group-text bg-transparent border-0 ps-0"><i
+                        class="fa-solid fa-magnifying-glass fs-5"></i></span>
+                <input type="text" id="navbar-search-input"
+                    class="form-control border-0 fs-5 rounded-0 text-uppercase fw-semibold ps-2"
+                    placeholder="Nhập tên trang phục, kiểu dáng..."
+                    onkeypress="if(event.key==='Enter') window.location.href='home.html?q='+this.value">
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-4" style="z-index: 1090;">
+        <div id="liveToast" class="toast align-items-center border-0 toast-editorial bg-dark text-white rounded-0"
+            role="alert">
+            <div class="d-flex">
+                <div class="toast-body fw-medium fs-7" id="toast-message"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CART CONTAINER -->
+    <main class="container cart-wrapper">
+        <div class="text-center mb-5">
+            <span class="text-uppercase text-muted fs-8 fw-semibold tracking-widest d-block mb-1">SHOPPING BAG</span>
+            <h3 class="fw-bold text-dark text-uppercase tracking-wider fs-4">GIỎ HÀNG CỦA BẠN</h3>
+        </div>
+
+        <div class="row g-5">
+            <!-- DANH SÁCH SẢN PHẨM TRONG GIỎ -->
+            <div class="col-lg-8">
+                <div id="cart-content-box">
+                    <div class="table-responsive">
+                        <table class="table cart-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col" class="text-muted">Sản Phẩm</th>
+                                    <th scope="col" class="text-muted text-center">Đơn Giá</th>
+                                    <th scope="col" class="text-muted text-center">Số Lượng</th>
+                                    <th scope="col" class="text-muted text-end">Thành Tiền</th>
+                                    <th scope="col" class="text-muted text-center" style="width: 50px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="cart-table-body">
+                                <!-- Đổ dữ liệu động bằng JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- BẢNG THÔNG BÁO GIỎ HÀNG TRỐNG -->
+                <div id="empty-cart-msg" class="text-center py-5 bg-white border border-dark p-5 d-none">
+                    <i class="fa-solid fa-bag-shopping fs-1 text-dark mb-3 d-block opacity-75"></i>
+                    <h5 class="fw-bold text-uppercase fs-6 mb-2 tracking-wider">GIỎ HÀNG ĐANG TRỐNG</h5>
+                    <p class="text-muted fs-8 text-uppercase tracking-wide mb-4">Bạn chưa chọn sản phẩm nào vào giỏ
+                        hàng.</p>
+                    <a href="home.html"
+                        class="btn btn-dark text-uppercase px-4 py-3 fs-8 tracking-widest fw-bold rounded-0">
+                        Khám Phá Bộ Sưu Tập <i class="fa-solid fa-arrow-right ms-2 fs-9"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- BẢNG TỔNG TIỀN & ĐẶT HÀNG -->
+            <div class="col-lg-4">
+                <div class="summary-card">
+                    <h6 class="fw-bold text-uppercase tracking-widest fs-7 border-bottom border-dark pb-3 mb-4">TÓM TẮT
+                        ĐƠN HÀNG</h6>
+
+                    <div class="d-flex justify-content-between mb-3 fs-8">
+                        <span class="text-muted text-uppercase tracking-wider">Tạm tính:</span>
+                        <span class="fw-semibold text-dark" id="summary-subtotal">0 ₫</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-4 fs-8 border-bottom border-light pb-3">
+                        <span class="text-muted text-uppercase tracking-wider">Phí vận chuyển:</span>
+                        <span class="fw-semibold text-dark text-uppercase tracking-wider">Miễn phí</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="fw-bold text-uppercase fs-8 tracking-widest">TỔNG THANH TOÁN:</span>
+                        <span class="fw-bold fs-6 text-dark" id="summary-total">0 ₫</span>
+                    </div>
+
+                    <button class="btn-editorial-dark mb-3" onclick="proceedToCheckout()" id="btn-checkout">
+                        Tiến Hành Đặt Hàng <i class="fa-solid fa-arrow-right ms-1"></i>
+                    </button>
+                    <a href="home.html"
+                        class="text-center d-block text-dark fs-9 text-uppercase tracking-widest fw-bold text-decoration-none">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Tiếp tục mua sắm
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER KHÁCH HÀNG -->
+    <footer class="bg-dark text-white pt-5 pb-4 mt-5 border-top border-secondary">
+        <div class="container">
+            <div class="row g-4">
+                <!-- Cột 1: Thương hiệu -->
+                <div class="col-12 col-md-4">
+                    <h4 class="fw-bold tracking-widest text-uppercase text-white mb-3">REFASH</h4>
+                    <p class="fs-8 text-secondary">Thương hiệu thời trang cao cấp định hình phong cách tối giản và hiện
+                        đại. Mang đến trải nghiệm mua sắm xa xỉ và độc bản.</p>
+                </div>
+                <!-- Cột 2: Danh mục -->
+                <div class="col-6 col-md-2">
+                    <h6 class="fs-8 fw-bold text-uppercase tracking-wider mb-3">Khám Phá</h6>
+                    <ul class="list-unstyled fs-8">
+                        <li class="mb-2"><a href="home.html" class="text-secondary text-decoration-none">Bộ Sưu Tập
+                                Mới</a></li>
+                        <li class="mb-2"><a href="outfit.html" class="text-secondary text-decoration-none">Gợi Ý AI
+                                Outfits</a></li>
+                        <li class="mb-2"><a href="home.html" class="text-secondary text-decoration-none">Sản Phẩm Bán
+                                Chạy</a></li>
+                    </ul>
+                </div>
+                <!-- Cột 3: Hỗ trợ -->
+                <div class="col-6 col-md-3">
+                    <h6 class="fs-8 fw-bold text-uppercase tracking-wider mb-3">Hỗ Trợ Khách Hàng</h6>
+                    <ul class="list-unstyled fs-8">
+                        <li class="mb-2"><a href="#" class="text-secondary text-decoration-none">Chính Sách Đổi Trả</a>
+                        </li>
+                        <li class="mb-2"><a href="#" class="text-secondary text-decoration-none">Hướng Dẫn Chọn Size</a>
+                        </li>
+                        <li class="mb-2"><a href="#" class="text-secondary text-decoration-none">Bảo Mật Thông Tin</a>
+                        </li>
+                    </ul>
+                </div>
+                <!-- Cột 4: Liên hệ -->
+                <div class="col-12 col-md-3">
+                    <h6 class="fs-8 fw-bold text-uppercase tracking-wider mb-3">Liên Hệ</h6>
+                    <p class="fs-8 text-secondary mb-1"><i class="fa-solid fa-location-dot me-2"></i>123 Nguyễn Huệ,
+                        Q.1, TP.HCM</p>
+                    <p class="fs-8 text-secondary mb-1"><i class="fa-solid fa-envelope me-2"></i>contact@refash.com</p>
+                    <p class="fs-8 text-secondary"><i class="fa-solid fa-phone me-2"></i>+84 900 123 456</p>
+                </div>
+            </div>
+            <div class="border-top border-secondary pt-3 mt-4 text-center">
+                <span class="fs-9 text-secondary tracking-widest text-uppercase">© 2026 REFASH STUDIO. ALL RIGHTS
+                    RESERVED.</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- BOOTSTRAP 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/bootstrap.bundle.min.js"></script>
+
+    <!-- JAVASCRIPT LOGIC GIỎ HÀNG -->
+    <script>
+        let currentUserId = 0;
+        let currentUser = null;
+
+        // Drawer Controls
+        function openMenuDrawer() {
+            closeAllDrawers();
+            document.getElementById('customMenuDrawer').classList.add('open');
+            document.getElementById('drawerBackdrop').classList.add('show');
+        }
+
+        function openSearchDrawer() {
+            closeAllDrawers();
+            document.getElementById('customSearchDrawer').classList.add('open');
+            document.getElementById('drawerBackdrop').classList.add('show');
+            setTimeout(() => {
+                const input = document.getElementById('navbar-search-input');
+                if (input) input.focus();
+            }, 100);
+        }
+
+        function closeAllDrawers() {
+            const menuDrawer = document.getElementById('customMenuDrawer');
+            const searchDrawer = document.getElementById('customSearchDrawer');
+            const backdrop = document.getElementById('drawerBackdrop');
+            if (menuDrawer) menuDrawer.classList.remove('open');
+            if (searchDrawer) searchDrawer.classList.remove('open');
+            if (backdrop) backdrop.classList.remove('show');
+        }
+
+        // Custom Cursor Tracking
+        const cursor = document.getElementById('customCursor');
+        if (cursor) {
+            document.addEventListener('mousemove', (e) => {
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+            });
+        }
+
+        function bindCursorHoverEvents() {
+            if (!cursor) return;
+            document.querySelectorAll('.cart-item-img, .qty-btn, .btn-editorial-dark, .summary-card').forEach(el => {
+                el.addEventListener('mouseenter', () => cursor.classList.add('hovered'));
+                el.addEventListener('mouseleave', () => cursor.classList.remove('hovered'));
+            });
+        }
+
+        function showToast(msg) {
+            const toastEl = document.getElementById('liveToast');
+            const toastMsg = document.getElementById('toast-message');
+            if (toastEl && toastMsg) {
+                toastMsg.innerText = msg;
+                bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 2200 }).show();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const userStr = localStorage.getItem('currentUser') || localStorage.getItem('user');
+            if (userStr) {
+                try {
+                    currentUser = JSON.parse(userStr);
+                    currentUserId = parseInt(currentUser.id || currentUser.ma_nd || 0);
+                    if (currentUser.username) {
+                        const username = currentUser.username.toUpperCase();
+                        const drawerUsernameEl = document.getElementById('drawer-username-link');
+                        if (drawerUsernameEl) drawerUsernameEl.innerText = `TÀI KHOẢN (${username})`;
+                    }
+                } catch (e) { }
+            }
+
+            await loadCartData();
+            bindCursorHoverEvents();
+        });
+
+        async function loadCartData() {
+            if (!currentUserId || currentUserId === 0) {
+                renderEmptyCart('Vui lòng đăng nhập để xem giỏ hàng!');
+                return;
+            }
+
+            try {
+                const res = await fetch(`http://127.0.0.1:8000/api/products/cart/${currentUserId}/`);
+                const result = await res.json();
+
+                if (res.ok && result.status === 'success') {
+                    const items = result.cart || result.cart_items || [];
+                    const total = result.total_amount || result.total_price || 0;
+                    const count = result.total_items || result.item_count || items.length;
+
+                    renderCartItems(items, total);
+                    const badge = document.getElementById('cart-count-badge');
+                    if (badge) badge.innerText = count;
+                    bindCursorHoverEvents();
+                } else {
+                    renderEmptyCart();
+                }
+            } catch (e) {
+                showToast('Không thể kết nối đến máy chủ Django!');
+                renderEmptyCart();
+            }
+        }
+
+        function renderCartItems(cart, totalAmount) {
+            const tbody = document.getElementById('cart-table-body');
+            const contentBox = document.getElementById('cart-content-box');
+            const emptyMsg = document.getElementById('empty-cart-msg');
+            const btnCheckout = document.getElementById('btn-checkout');
+
+            if (!cart || cart.length === 0) {
+                renderEmptyCart();
+                return;
+            }
+
+            contentBox.classList.remove('d-none');
+            emptyMsg.classList.add('d-none');
+            btnCheckout.disabled = false;
+
+            tbody.innerHTML = cart.map(item => {
+                const cartId = item.cart_id || item.id || item.cart_item_id;
+                const img = item.image || item.product_image || 'https://via.placeholder.com/150';
+                const name = item.name || item.product_name || 'Sản phẩm';
+                const price = parseFloat(item.price || 0);
+                const quantity = parseInt(item.so_luong || item.quantity || 1);
+                const subtotal = parseFloat(item.subtotal || (price * quantity));
+                const size = item.kich_co || item.size || 'Freesize';
+                const color = item.mau_sac || item.color || 'Mặc định';
+
+                return `
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img src="${img}" class="cart-item-img me-3" alt="${name}">
+                                <div>
+                                    <h6 class="mb-1 fs-8 fw-bold text-uppercase text-dark tracking-wider">${name}</h6>
+                                    <span class="fs-9 text-muted text-uppercase tracking-wider d-block">Size: ${size} | Màu: ${color}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-center fs-8 fw-bold text-dark">${price.toLocaleString('vi-VN')} ₫</td>
+                        <td class="text-center">
+                            <div class="qty-control-box">
+                                <button type="button" class="qty-btn" onclick="updateCartAction(${cartId}, 'decrease')">-</button>
+                                <span class="px-3 fs-8 fw-bold text-dark">${quantity}</span>
+                                <button type="button" class="qty-btn" onclick="updateCartAction(${cartId}, 'increase')">+</button>
+                            </div>
+                        </td>
+                        <td class="text-end fs-8 fw-bold text-dark">${subtotal.toLocaleString('vi-VN')} ₫</td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-link text-dark p-0 fs-7 border-0" onclick="updateCartAction(${cartId}, 'remove')" title="Xóa sản phẩm">
+                                <i class="fa-regular fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const formattedTotal = `${totalAmount.toLocaleString('vi-VN')} ₫`;
+            document.getElementById('summary-subtotal').innerText = formattedTotal;
+            document.getElementById('summary-total').innerText = formattedTotal;
+        }
+
+        function renderEmptyCart(msg = null) {
+            document.getElementById('cart-content-box').classList.add('d-none');
+            const emptyMsg = document.getElementById('empty-cart-msg');
+            emptyMsg.classList.remove('d-none');
+            if (msg) {
+                emptyMsg.querySelector('p').innerText = msg;
+            }
+
+            document.getElementById('btn-checkout').disabled = true;
+            document.getElementById('summary-subtotal').innerText = '0 ₫';
+            document.getElementById('summary-total').innerText = '0 ₫';
+            const badge = document.getElementById('cart-count-badge');
+            if (badge) badge.innerText = '0';
+        }
+
+        async function updateCartAction(cartId, action) {
+            try {
+                const res = await fetch('http://127.0.0.1:8000/api/products/cart/update/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cart_id: cartId, action: action })
+                });
+
+                const result = await res.json();
+                if (res.ok && result.status === 'success') {
+                    await loadCartData();
+                } else {
+                    showToast(result.message || 'Lỗi cập nhật giỏ hàng!');
+                }
+            } catch (e) {
+                showToast('Không thể kết nối tới máy chủ!');
+            }
+        }
+
+        function proceedToCheckout() {
+            if (!currentUserId) {
+                showToast('Vui lòng đăng nhập để tiến hành đặt hàng!');
+                setTimeout(() => { window.location.href = 'login.html'; }, 1200);
+                return;
+            }
+            window.location.href = 'checkout.html';
+        }
+
+        function logoutUser() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+
+</html>

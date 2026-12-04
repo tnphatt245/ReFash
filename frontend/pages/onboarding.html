@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khảo sát phong cách - Fashion Recommender</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .option-card {
+            cursor: pointer;
+            border: 2px solid #dee2e6;
+            transition: all 0.2s ease-in-out;
+            border-radius: 10px;
+        }
+        .option-card:hover {
+            border-color: #0d6efd;
+            transform: translateY(-2px);
+        }
+        .option-card.selected {
+            border-color: #0d6efd;
+            background-color: #e7f1ff;
+            box-shadow: 0 4px 8px rgba(13, 110, 253, 0.15);
+        }
+        .color-dot {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+            border: 1px solid #ccc;
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4 p-md-5">
+                    <h2 class="text-center fw-bold mb-2">KHẢO SÁT PHONG CÁCH</h2>
+                    <p class="text-center text-muted mb-4">Hãy cho chúng tôi biết về bạn để nhận gợi ý trang phục chuẩn xác nhất</p>
+
+                    <div id="alertMessage" class="alert d-none" role="alert"></div>
+
+                    <form id="onboardingForm">
+                        
+                        <!-- 1. DÁNG NGƯỜI -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">1. Dáng người của bạn:</label>
+                            <div class="row g-2">
+                                <div class="col-6 col-md-4">
+                                    <div class="option-card p-3 text-center" data-group="body_shape" data-value="hourglass">
+                                        <div class="fw-bold">Đồng hồ cát</div>
+                                        <small class="text-muted">Ngực & Hông cân đối, eo thon</small>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <div class="option-card p-3 text-center" data-group="body_shape" data-value="pear">
+                                        <div class="fw-bold">Quả lê</div>
+                                        <small class="text-muted">Vai nhỏ, hông & đùi nở nơ</small>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <div class="option-card p-3 text-center" data-group="body_shape" data-value="rectangle">
+                                        <div class="fw-bold">Chữ nhật</div>
+                                        <small class="text-muted">Vai, eo, hông có kích thước gần bằng nhau</small>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <div class="option-card p-3 text-center" data-group="body_shape" data-value="inverted_triangle">
+                                        <div class="fw-bold">Tam giác ngược</div>
+                                        <small class="text-muted">Vai rộng, hông hẹp</small>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <div class="option-card p-3 text-center" data-group="body_shape" data-value="apple">
+                                        <div class="fw-bold">Quả táo</div>
+                                        <small class="text-muted">Phần ngực & thân trên đầy đặn</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. TÔNG DA -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">2. Tông màu da:</label>
+                            <div class="row g-2">
+                                <div class="col-4">
+                                    <div class="option-card p-3 text-center" data-group="skin_tone" data-value="fair">
+                                        <span class="color-dot" style="background-color: #ffe0bd;"></span>
+                                        <div class="fw-bold d-inline-block">Da sáng</div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="option-card p-3 text-center" data-group="skin_tone" data-value="medium">
+                                        <span class="color-dot" style="background-color: #d8a070;"></span>
+                                        <div class="fw-bold d-inline-block">Da trung tính</div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="option-card p-3 text-center" data-group="skin_tone" data-value="dark">
+                                        <span class="color-dot" style="background-color: #8d5524;"></span>
+                                        <div class="fw-bold d-inline-block">Da ngăm / Tối</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. PHONG CÁCH YÊU THÍCH -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">3. Phong cách ăn mặc ưu tiên:</label>
+                            <div class="row g-2">
+                                <div class="col-6 col-md-3">
+                                    <div class="option-card p-3 text-center" data-group="preferred_style" data-value="Tối giản">
+                                        <div class="fw-bold">Tối giản (Minimalist)</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="option-card p-3 text-center" data-group="preferred_style" data-value="Cá tính">
+                                        <div class="fw-bold">Cá tính (Streetwear)</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="option-card p-3 text-center" data-group="preferred_style" data-value="Thanh lịch">
+                                        <div class="fw-bold">Thanh lịch (Office)</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="option-card p-3 text-center" data-group="preferred_style" data-value="Năng động">
+                                        <div class="fw-bold">Năng động (Sporty)</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4. KHỎANG GIÁ MONG MUỐN -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">4. Mức ngân sách mua sắm trung bình:</label>
+                            <div class="row g-2">
+                                <div class="col-4">
+                                    <div class="option-card p-3 text-center" data-group="budget_range" data-value="Tiết kiệm">
+                                        <div class="fw-bold">Tiết kiệm</div>
+                                        <small class="text-muted">&lt; 500.000 VNĐ</small>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="option-card p-3 text-center" data-group="budget_range" data-value="Trung cấp">
+                                        <div class="fw-bold">Trung cấp</div>
+                                        <small class="text-muted">500k - 1.5 triệu</small>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="option-card p-3 text-center" data-group="budget_range" data-value="Cao cấp">
+                                        <div class="fw-bold">Cao cấp</div>
+                                        <small class="text-muted">&gt; 1.5 triệu</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-3 fw-bold fs-5 mt-3">LƯU HỒ SƠ & HOÀN TẤT</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_URL = 'http://127.0.0.1:8000/api/accounts/onboarding/';
+    const formData = {
+        body_shape: '',
+        skin_tone: '',
+        preferred_style: '',
+        budget_range: ''
+    };
+
+    // Kiểm tra trạng thái đăng nhập linh hoạt (hỗ trợ cả 'currentUser' lẫn 'user')
+    const userStorage = localStorage.getItem('currentUser') || localStorage.getItem('user');
+    let currentUser = null;
+    if (userStorage) {
+        try { currentUser = JSON.parse(userStorage); } catch (e) {}
+    }
+
+    if (!currentUser || (!currentUser.id && !currentUser.user_id)) {
+        alert('Vui lòng đăng nhập trước khi thực hiện khảo sát!');
+        window.location.href = 'login.html';
+    }
+
+    // Xử lý chọn card option
+    document.querySelectorAll('.option-card').forEach(card => {
+        card.addEventListener('click', function() {
+            const group = this.dataset.group;
+            const value = this.dataset.value;
+
+            document.querySelectorAll(`.option-card[data-group="${group}"]`).forEach(c => c.classList.remove('selected'));
+            this.classList.add('selected');
+            formData[group] = value;
+        });
+    });
+
+    // Submit form
+    document.getElementById('onboardingForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const alertBox = document.getElementById('alertMessage');
+        alertBox.classList.add('d-none');
+
+        // Validation kiểm tra thông tin đầu vào
+        if (!formData.body_shape || !formData.skin_tone || !formData.preferred_style || !formData.budget_range) {
+            alertBox.className = 'alert alert-warning';
+            alertBox.innerText = 'Vui lòng chọn đầy đủ cả 4 thông tin khảo sát!';
+            alertBox.classList.remove('d-none');
+            return;
+        }
+
+        const userId = currentUser.id || currentUser.user_id;
+
+        const payload = {
+            user_id: userId,
+            ...formData
+        };
+
+        try {
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+
+            if (response.ok && (data.status === 'success' || data.message)) {
+                alertBox.className = 'alert alert-success';
+                alertBox.innerText = 'Đã hoàn tất khảo sát! Đang chuyển đến trang chủ...';
+                alertBox.classList.remove('d-none');
+
+                setTimeout(() => {
+                    window.location.href = 'home.html';
+                }, 1200);
+            } else {
+                alertBox.className = 'alert alert-danger';
+                alertBox.innerText = data.message || 'Lưu thông tin thất bại.';
+                alertBox.classList.remove('d-none');
+            }
+        } catch (err) {
+            console.error('Lỗi khi gửi khảo sát:', err);
+            alertBox.className = 'alert alert-danger';
+            alertBox.innerText = 'Không thể kết nối tới server Backend!';
+            alertBox.classList.remove('d-none');
+        }
+    });
+</script>
+
+</body>
+</html>

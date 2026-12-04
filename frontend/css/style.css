@@ -1,0 +1,503 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&display=swap');
+
+:root {
+    --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-serif: 'Playfair Display', Georgia, serif;
+    --text-dark: #000000;
+    --text-light: #ffffff;
+    --text-muted: #888888;
+    --border-light: #e5e5e5;
+    --bg-light: #f9f9f9;
+}
+
+/* ==========================================
+   0. RESET & BASE TYPOGRAPHY
+========================================== */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-sans);
+    background-color: #ffffff;
+    color: var(--text-dark);
+    margin: 0;
+    padding: 0;
+    letter-spacing: 0.05em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom Scrollbar Tối Giản */
+::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+::-webkit-scrollbar-track {
+    background: #ffffff;
+}
+::-webkit-scrollbar-thumb {
+    background: #cccccc;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #000000;
+}
+
+/* Utility Classes */
+.fs-7 { font-size: 0.85rem !important; }
+.fs-8 { font-size: 0.78rem !important; }
+.fs-9 { font-size: 0.68rem !important; }
+.tracking-widest { letter-spacing: 0.25em !important; }
+.tracking-wider { letter-spacing: 0.15em !important; }
+.serif-accent {
+    font-family: var(--font-serif);
+    font-style: italic;
+}
+
+/* ==========================================
+   1. LUXURY CUSTOM CURSOR
+========================================== */
+.custom-cursor {
+    width: 8px;
+    height: 8px;
+    background-color: #000000;
+    border-radius: 50%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 999999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.12s ease-out, width 0.25s ease, height 0.25s ease, background-color 0.25s ease;
+}
+
+.custom-cursor.hovered {
+    width: 50px;
+    height: 50px;
+    background-color: rgba(255, 255, 255, 0.9);
+    border: 1px solid #000000;
+    backdrop-filter: blur(2px);
+}
+
+/* ==========================================
+   2. LOUIS VUITTON MONOCHROME HEADER
+========================================== */
+.lv-header-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 75px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 100%);
+    color: #ffffff;
+    transition: background-color 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.35s ease;
+}
+
+.lv-header-bar.scrolled {
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+    border-bottom: 1px solid #eaeaea;
+}
+
+.lv-header-bar.scrolled .nav-btn,
+.lv-header-bar.scrolled .lv-brand-logo,
+.lv-header-bar.scrolled .nav-link-icon {
+    color: #000000 !important;
+}
+
+.nav-btn {
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    cursor: pointer;
+    padding: 10px 0;
+    display: inline-flex;
+    align-items: center;
+    transition: opacity 0.2s ease;
+}
+
+.nav-btn:hover {
+    opacity: 0.6;
+}
+
+.lv-brand-logo {
+    color: #ffffff;
+    font-size: 1.45rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.lv-brand-logo span {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-style: italic;
+    font-size: 1.35rem;
+    letter-spacing: 1px;
+    text-transform: none;
+}
+
+.nav-link-icon {
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    transition: color 0.2s ease;
+}
+
+.badge-cart-count {
+    font-size: 0.62rem;
+    background: #000000;
+    color: #ffffff;
+    padding: 2px 6px;
+    border-radius: 50%;
+    position: relative;
+    top: -8px;
+    left: -4px;
+}
+
+/* ==========================================
+   3. HERO CLEAN VIDEO BANNER (EDGES FLUSH)
+========================================== */
+.hero-clean-container {
+    position: relative;
+    width: 100%;
+    height: 85vh;
+    min-height: 550px;
+    overflow: hidden;
+    background-color: #000000;
+    border-radius: 0 !important; /* Phẳng hoàn toàn không bo góc */
+}
+
+.hero-clean-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+}
+
+/* ==========================================
+   4. PURE JS DRAWER MENU & SEARCH OVERLAY
+========================================== */
+.drawer-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(4px);
+    z-index: 99998;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.drawer-backdrop.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.custom-menu-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 380px;
+    max-width: 85vw;
+    height: 100vh;
+    background-color: #ffffff;
+    color: #000000;
+    z-index: 99999;
+    transform: translateX(-100%);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 5px 0 25px rgba(0, 0, 0, 0.06);
+    display: flex;
+    flex-direction: column;
+}
+
+.custom-menu-drawer.open {
+    transform: translateX(0);
+}
+
+.custom-search-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 160px;
+    background-color: #ffffff;
+    color: #000000;
+    z-index: 99999;
+    transform: translateY(-100%);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.06);
+}
+
+.custom-search-drawer.open {
+    transform: translateY(0);
+}
+
+.lv-drawer-header {
+    border-bottom: 1px solid #eaeaea;
+    padding: 25px 30px;
+}
+
+.lv-drawer-body {
+    padding: 35px 30px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.drawer-section-title {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
+    color: #888888;
+    font-weight: 700;
+    margin-bottom: 18px;
+}
+
+.drawer-menu-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 40px 0;
+}
+
+.drawer-menu-list li {
+    margin-bottom: 16px;
+}
+
+.drawer-menu-list a {
+    color: #000000;
+    text-decoration: none;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-weight: 500;
+    transition: padding-left 0.25s ease, color 0.25s ease;
+    display: block;
+}
+
+.drawer-menu-list a:hover {
+    color: #777777;
+    padding-left: 6px;
+}
+
+.btn-drawer-close {
+    background: transparent;
+    border: none;
+    color: #000000;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.btn-drawer-close:hover {
+    opacity: 0.5;
+}
+
+/* ==========================================
+   5. MARQUEE TICKER (TEXT CHẠY VÔ TẬN)
+========================================== */
+.marquee-container {
+    width: 100%;
+    overflow: hidden;
+    background: #ffffff;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.marquee-content {
+    display: flex;
+    width: max-content;
+    animation: marquee-scroll 22s linear infinite;
+}
+
+.marquee-content:hover {
+    animation-play-state: paused;
+}
+
+.marquee-item {
+    font-size: 2.2rem;
+    font-weight: 800;
+    text-transform: lowercase;
+    letter-spacing: -0.03em;
+    color: #111111;
+    margin-right: 64px;
+    font-family: var(--font-sans);
+}
+
+@keyframes marquee-scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+/* ==========================================
+   6. EDITORIAL LOOKBOOK BANNERS & CARDS
+========================================== */
+.collection-banner {
+    position: relative;
+    height: 440px;
+    overflow: hidden;
+    background-color: #000000;
+    border-radius: 0 !important;
+}
+
+.collection-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.85;
+    transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.collection-banner:hover img {
+    transform: scale(1.03);
+}
+
+.collection-overlay-content {
+    position: absolute;
+    bottom: 40px;
+    left: 40px;
+    color: #ffffff;
+    max-width: 500px;
+}
+
+/* Lưới Sản Phẩm Phẳng Tối Giản */
+.product-card-editorial {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    background: transparent;
+    border: none !important;
+}
+
+.product-card-editorial .img-box {
+    position: relative;
+    width: 100%;
+    padding-top: 133%; /* Tỷ lệ ảnh 3:4 chuẩn Lookbook */
+    overflow: hidden;
+    background-color: #f5f5f5;
+    border-radius: 0 !important; /* Không bo góc */
+}
+
+.product-card-editorial .img-box img {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.product-card-editorial:hover .img-box img {
+    transform: scale(1.04);
+}
+
+.badge-match-editorial {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: #000000;
+    color: #ffffff;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 4px 10px;
+    border-radius: 0 !important;
+    text-transform: uppercase;
+}
+
+.hover-actions-editorial {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    display: flex;
+    gap: 6px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.product-card-editorial:hover .hover-actions-editorial {
+    opacity: 1;
+}
+
+.btn-hover-action {
+    width: 36px;
+    height: 36px;
+    border-radius: 0 !important;
+    background: #ffffff;
+    color: #111111;
+    border: 1px solid #111111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-hover-action:hover {
+    background: #111111;
+    color: #ffffff;
+}
+
+.product-info-editorial {
+    padding-top: 14px;
+    text-align: left;
+}
+
+.product-info-editorial .brand-tag {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.product-info-editorial .title {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: #111111;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.product-info-editorial .price {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #111111;
+    letter-spacing: 0.05em;
+}
+
+/* ==========================================
+   7. TOAST NOTIFICATION MINIMALIST
+========================================== */
+.toast-editorial {
+    background: #000000 !important;
+    color: #ffffff !important;
+    border-radius: 0 !important;
+    padding: 12px 24px !important;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15) !important;
+    letter-spacing: 0.08em;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+}
+

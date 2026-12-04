@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cổng Vận Chuyển Shipper - REFASH Express</title>
+    <link rel="shortcut icon" href="#">
+
+    <!-- Bootstrap 5 CSS & FontAwesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- BOOTSTRAP 5 JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+    <!-- FILE CSS CHUNG DỰ ÁN -->
+    <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        .shipper-wrapper {
+            padding-top: 120px;
+            padding-bottom: 80px;
+        }
+
+        .drawer-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1040;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .drawer-backdrop.show {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .order-card-shipper {
+            border: 1px solid #000000;
+            border-left: 6px solid #000000;
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 0 !important;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .order-card-shipper:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+        }
+
+        .customer-info-box {
+            background: #fdfdfd;
+            border: 1px solid #e5e5e5;
+            padding: 16px;
+            border-radius: 0 !important;
+        }
+
+        .btn-editorial-dark {
+            background: #000000;
+            color: #ffffff;
+            border: 1px solid #000000;
+            padding: 10px 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            border-radius: 0 !important;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .btn-editorial-dark:hover {
+            background: #333333;
+            color: #ffffff;
+        }
+
+        .btn-editorial-outline {
+            background: transparent;
+            color: #000000;
+            border: 1px solid #000000;
+            padding: 9px 18px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            border-radius: 0 !important;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .btn-editorial-outline:hover {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .btn-editorial-danger {
+            background: #dc3545;
+            color: #ffffff;
+            border: 1px solid #dc3545;
+            padding: 9px 18px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            border-radius: 0 !important;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .btn-editorial-danger:hover {
+            background: #bb2d3b;
+            color: #ffffff;
+        }
+
+        .fs-8 { font-size: 0.8rem; }
+        .fs-9 { font-size: 0.725rem; }
+    </style>
+</head>
+<body class="bg-white">
+
+    <!-- CON TRỎ CHUỘT THỜI TRANG -->
+    <div class="custom-cursor" id="customCursor"></div>
+
+    <!-- LỚP PHỦ NỀN MỜ KHI MỞ DRAWER -->
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeAllDrawers()"></div>
+
+    <!-- ==================== HEADER SHIPPER ==================== -->
+    <header class="lv-header-bar scrolled" id="lv-header">
+        <div class="d-flex align-items-center gap-4">
+            <button class="nav-btn" type="button" onclick="openMenuDrawer()">
+                <i class="fa-solid fa-bars me-2"></i> Menu
+            </button>
+            <button class="nav-btn d-none d-md-inline-flex" type="button" onclick="loadShipperOrders()">
+                <i class="fa-solid fa-rotate me-2"></i> Làm Mới Dữ Liệu
+            </button>
+        </div>
+
+        <a href="shipper-orders.html" class="lv-brand-logo">
+            REFASH <span>Express</span>
+        </a>
+
+        <div class="d-flex align-items-center gap-4">
+            <a href="admin-orders.html" class="nav-link-icon d-none d-md-inline-block text-decoration-none">Quản Lý Đơn</a>
+            <a href="profile.html" class="nav-link-icon text-decoration-none" title="Tài khoản">
+                <i class="fa-regular fa-user fs-6"></i>
+            </a>
+        </div>
+    </header>
+
+    <!-- ==================== MENU DRAWER ==================== -->
+    <div class="custom-menu-drawer" id="customMenuDrawer">
+        <div class="lv-drawer-header d-flex justify-content-between align-items-center">
+            <a href="home.html" class="text-dark text-decoration-none fs-6 fw-bold tracking-widest text-uppercase">
+                REFASH <span class="serif-accent text-muted fw-normal italic ms-1">Express</span>
+            </a>
+            <button class="btn-drawer-close" onclick="closeAllDrawers()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="lv-drawer-body">
+            <div class="drawer-section-title">CỔNG VẬN CHUYỂN</div>
+            <ul class="drawer-menu-list">
+                <li><a href="shipper-orders.html" class="fw-bold text-dark">Đơn Hàng Cần Giao</a></li>
+                <li><a href="admin-orders.html">Toàn Bộ Đơn Hàng Admin</a></li>
+                <li><a href="admin-products.html">Quản Lý Sản Phẩm</a></li>
+            </ul>
+
+            <div class="drawer-section-title">ĐIỀU HÀNH CỬA HÀNG</div>
+            <ul class="drawer-menu-list">
+                <li><a href="home.html">Về Trang Chủ Shop</a></li>
+                <li><a href="profile.html" id="drawer-username-link">Tài Khoản Cá Nhân</a></li>
+            </ul>
+
+            <div class="pt-4 border-top border-light-subtle">
+                <a href="#" onclick="logoutUser()" class="text-muted text-decoration-none fs-9 text-uppercase tracking-widest fw-semibold">
+                    Đăng Xuất
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-4" style="z-index: 1090;">
+        <div id="liveToast" class="toast align-items-center border-0 toast-editorial bg-dark text-white rounded-0" role="alert">
+            <div class="d-flex">
+                <div class="toast-body fw-medium fs-7" id="toast-message"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <main class="container shipper-wrapper">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 pb-3 border-bottom border-dark gap-3">
+            <div>
+                <span class="text-uppercase text-muted fs-8 fw-semibold tracking-widest d-block mb-1">SHIPPER LOGISTICS PORTAL</span>
+                <h3 class="fw-bold text-dark text-uppercase tracking-wider fs-4 mb-0">DANH SÁCH ĐƠN HÀNG CẦN GIAO</h3>
+            </div>
+            <button class="btn-editorial-outline" onclick="loadShipperOrders()">
+                <i class="fa-solid fa-rotate me-2 text-dark"></i> Làm Mới Dữ Liệu
+            </button>
+        </div>
+
+        <div id="shipper-orders-container" class="d-flex flex-column gap-4">
+            <div class="text-center py-5 text-muted">
+                <div class="spinner-border spinner-border-sm me-2 text-dark"></div>
+                Đang tải danh sách đơn cần giao từ hệ thống...
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER SHIPPER MINIMALIST -->
+    <footer class="text-center py-4 mt-5 border-top border-dark-subtle">
+        <span class="fs-9 text-muted text-uppercase tracking-widest">
+            © 2026 REFASH EXPRESS — HỆ THỐNG ĐIỀU PHỐI VẬN CHUYỂN SHIPPER
+        </span>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        function openMenuDrawer() {
+            closeAllDrawers();
+            document.getElementById('customMenuDrawer').classList.add('open');
+            document.getElementById('drawerBackdrop').classList.add('show');
+        }
+
+        function closeAllDrawers() {
+            const menuDrawer = document.getElementById('customMenuDrawer');
+            const backdrop = document.getElementById('drawerBackdrop');
+            if (menuDrawer) menuDrawer.classList.remove('open');
+            if (backdrop) backdrop.classList.remove('show');
+        }
+
+        const cursor = document.getElementById('customCursor');
+        if (cursor) {
+            document.addEventListener('mousemove', (e) => {
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+            });
+        }
+
+        function showToast(message, type = 'success') {
+            const toastEl = document.getElementById('liveToast');
+            const toastMsg = document.getElementById('toast-message');
+            if (!toastEl || !toastMsg) return;
+
+            toastMsg.innerText = message;
+            toastEl.className = `toast align-items-center text-white border-0 rounded-0 bg-${type === 'success' ? 'dark' : 'danger'}`;
+
+            try {
+                if (window.bootstrap && bootstrap.Toast) {
+                    bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 2800 }).show();
+                } else {
+                    toastEl.classList.add('show');
+                    setTimeout(() => toastEl.classList.remove('show'), 2800);
+                }
+            } catch(e) {}
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const userStr = localStorage.getItem('currentUser') || localStorage.getItem('user');
+            let user = userStr ? JSON.parse(userStr) : null;
+            const usernameStr = user ? (user.username || 'SHIPPER').toUpperCase() : 'SHIPPER';
+            const drawerUsernameEl = document.getElementById('drawer-username-link');
+            if (drawerUsernameEl) drawerUsernameEl.innerText = `TÀI KHOẢN (${usernameStr})`;
+
+            await loadShipperOrders();
+        });
+
+        // NẠP CÁC ĐƠN HÀNG Ở TRẠNG THÁI 'DangGiao' TỪ DJANGO BACKEND
+        async function loadShipperOrders() {
+            const container = document.getElementById('shipper-orders-container');
+            try {
+                const res = await fetch('http://127.0.0.1:8000/api/products/orders/all/');
+                const result = await res.json();
+
+                if (res.ok && result.status === 'success') {
+                    const allOrders = result.orders || result.data || [];
+
+                    // LỌC CÁC ĐƠN ĐANG GIAO HÀNG
+                    const deliveryOrders = allOrders.filter(o => {
+                        const st = (o.trang_thai || '').toLowerCase().replace(/\s+/g, '');
+                        return st === 'danggiao' || st === 'đanggiao' || st === 'delivering';
+                    });
+
+                    if (deliveryOrders.length === 0) {
+                        container.innerHTML = `
+                            <div class="border border-dark p-5 text-center bg-white">
+                                <i class="fa-solid fa-box-open text-dark fs-1 mb-3 opacity-50"></i>
+                                <h6 class="fw-bold text-uppercase fs-7 text-dark mb-1">Hiện Không Có Đơn Hàng Nào Cần Đi Giao!</h6>
+                                <p class="text-muted fs-8 mb-0">Tất cả các đơn hàng đã được giao hoàn tất hoặc chưa chuyển trạng thái sang "Đang giao".</p>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    container.innerHTML = deliveryOrders.map(o => {
+                        const rawId = o.id || o.raw_id || o.ma_dh || o.ma_don_hang;
+                        const orderCode = o.ma_dh || o.ma_don_hang || `#${rawId}`;
+                        const totalAmount = Number(o.tong_tien ?? o.total_amount ?? o.total ?? 0);
+                        const customerName = o.ho_ten || o.user_name || o.name || 'Khách hàng';
+                        const phone = o.so_dien_thoai || o.phone || o.sdt || '';
+                        const address = o.dia_chi || o.address || 'Chưa cập nhật địa chỉ';
+                        const payMethod = o.phuong_thuc || o.phuong_thuc_tt || o.payment_method || 'COD';
+
+                        // XỬ LÝ PHÂN LOẠI COD VS THANH TOÁN TRƯỚC
+                        const payMethodUpper = payMethod.toUpperCase();
+                        const isCOD = payMethodUpper.includes('COD') && !payMethodUpper.includes('ATM') && !payMethodUpper.includes('VIETQR');
+
+                        let paymentBadgeHtml = '';
+                        if (isCOD) {
+                            paymentBadgeHtml = `
+                                <span class="badge bg-dark text-white rounded-0 px-3 py-2 fs-8 text-uppercase">
+                                    <i class="fa-solid fa-hand-holding-dollar me-1"></i> TIỀN COD THU: ${totalAmount.toLocaleString('vi-VN')} ₫
+                                </span>
+                            `;
+                        } else {
+                            paymentBadgeHtml = `
+                                <span class="badge bg-success text-white rounded-0 px-3 py-2 fs-8 text-uppercase">
+                                    <i class="fa-solid fa-circle-check me-1"></i> ĐÃ THANH TOÁN ONLINE (COD: 0 ₫)
+                                </span>
+                            `;
+                        }
+
+                        return `
+                            <div class="order-card-shipper">
+                                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-3 pb-2 border-bottom border-dark gap-2">
+                                    <div>
+                                        <span class="fs-9 text-muted text-uppercase fw-bold d-block">MÃ ĐƠN HÀNG</span>
+                                        <span class="fw-bold fs-6 text-uppercase text-dark">${orderCode}</span>
+                                    </div>
+                                    <div>${paymentBadgeHtml}</div>
+                                </div>
+
+                                <!-- THÔNG TIN NGƯỜI NHẬN DÀNH CHO SHIPPER -->
+                                <div class="customer-info-box mb-3">
+                                    <div class="fs-7 text-dark fw-bold mb-2 text-uppercase">
+                                        <i class="fa-solid fa-user me-2 text-dark"></i> ${customerName}
+                                    </div>
+                                    <div class="fs-7 text-dark fw-bold mb-2">
+                                        <i class="fa-solid fa-phone me-2 text-dark"></i> 
+                                        <a href="tel:${phone}" class="text-dark text-decoration-underline">${phone}</a>
+                                    </div>
+                                    <div class="fs-8 text-muted mb-2">
+                                        <i class="fa-solid fa-location-dot me-2 text-dark"></i> ${address}
+                                    </div>
+                                    <div class="fs-8 text-muted">
+                                        <i class="fa-solid fa-credit-card me-2 text-dark"></i> Phương Thức Thanh Toán: <strong class="text-dark text-uppercase">${payMethod}</strong>
+                                    </div>
+                                </div>
+
+                                <!-- NÚT THAO TÁC CỦA SHIPPER -->
+                                <div class="d-flex flex-column flex-sm-row gap-2">
+                                    <button class="btn-editorial-dark w-100 py-2.5" onclick="updateShipperStatus(${rawId}, 'DaGiao')">
+                                        <i class="fa-solid fa-check me-2 text-success"></i> Giao Thành Công
+                                    </button>
+                                    <button class="btn-editorial-danger w-100 py-2.5" onclick="updateShipperStatus(${rawId}, 'GiaoThatBai')">
+                                        <i class="fa-solid fa-xmark me-2"></i> Giao Thất Bại
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    container.innerHTML = `<div class="text-center text-danger py-4 fs-7 text-uppercase">Không thể lấy danh sách đơn hàng từ server!</div>`;
+                }
+            } catch(e) {
+                container.innerHTML = `<div class="text-center text-danger py-4 fs-7 text-uppercase">Lỗi kết nối máy chủ Django!</div>`;
+            }
+        }
+
+        // HÀM SHIPPER XÁC NHẬN ĐÃ GIAO / GIAO THẤT BẠI
+        async function updateShipperStatus(orderId, newStatus) {
+            const statusMsg = newStatus === 'DaGiao'
+                ? 'Xác nhận đơn hàng đã giao thành công?'
+                : 'Xác nhận giao hàng thất bại (Khách không nhận / Không liên lạc được)?';
+
+            if (!confirm(statusMsg)) return;
+
+            try {
+                const res = await fetch('http://127.0.0.1:8000/api/products/orders/admin-update-status/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ order_id: orderId, trang_thai: newStatus })
+                });
+
+                const result = await res.json();
+                if (res.ok && result.status === 'success') {
+                    showToast(newStatus === 'DaGiao' ? '🎉 Cập nhật thành công: ĐÃ GIAO HÀNG!' : '⚠️ Cập nhật thành công: GIAO THẤT BẠI!');
+                    await loadShipperOrders();
+                } else {
+                    showToast(result.message || 'Thao tác cập nhật thất bại!', 'danger');
+                }
+            } catch(e) {
+                showToast('Không thể kết nối máy chủ!', 'danger');
+            }
+        }
+
+        function logoutUser() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>
