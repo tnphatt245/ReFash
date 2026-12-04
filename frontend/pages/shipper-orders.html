@@ -297,7 +297,7 @@
                     }
 
                     container.innerHTML = deliveryOrders.map(o => {
-                        const rawId = o.id || o.raw_id || o.ma_dh || o.ma_don_hang;
+                        const rawId = o.raw_id ?? o.id ?? String(o.ma_dh || o.ma_don_hang || '').replace(/\D/g, '');
                         const orderCode = o.ma_dh || o.ma_don_hang || `#${rawId}`;
                         const totalAmount = Number(o.tong_tien ?? o.total_amount ?? o.total ?? 0);
                         const customerName = o.ho_ten || o.user_name || o.name || 'Khách hàng';

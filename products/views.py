@@ -26,7 +26,6 @@ from accounts.models import UserProfile
 from django.db.models import Q, Count, Sum
 from django.db.models.functions import TruncMonth
 from django.http import JsonResponse
-from ai_scripts.train_two_tower import TwoTowerNCF
 
 from .models import *
 from .serializers import SanPhamSerializer
@@ -44,6 +43,51 @@ VNPAY_RETURN_URL = "http://127.0.0.1:8000/api/products/vnpay/return/"
 # ==============================================================================
 # HÀM BỔ TRỢ: XỬ LÝ DANH MỤC, UPLOAD ẢNH & VNPAY URL
 # ==============================================================================
+
+_RULE_WEIGHTS_CACHE = {"mtime": None, "weights": None}
+
+
+def get_learned_rule_weights():
+    default_w = {
+        "w_ai": 0.40,
+        "w_body": 0.25,
+        "w_style": 0.15,
+        "w_color": 0.12,
+        "w_price": 0.08,
+    }
+    weights_file = os.path.join(settings.BASE_DIR, "saved_models", "rule_weights.json")
+
+    if os.path.exists(weights_file):
+        try:
+            mtime = os.path.getmtime(weights_file)
+            if _RULE_WEIGHTS_CACHE["mtime"] == mtime and _RULE_WEIGHTS_CACHE["weights"] is not None:
+                return _RULE_WEIGHTS_CACHE["weights"]
+
+            with open(weights_file, "r", encoding="utf-8") as f:
+                data = json.load(f)
+
+            # Hỗ trợ đọc cả dạng {"weights": {...}} lẫn dạng phẳng {...}
+            raw_w = data.get("weights", data) if isinstance(data, dict) else {}
+            merged_w = {k: float(raw_w.get(k, default_w[k])) for k in default_w}
+
+            _RULE_WEIGHTS_CACHE["mtime"] = mtime
+            _RULE_WEIGHTS_CACHE["weights"] = merged_w
+            print("[REFASH AI] Đã nạp trọng số Hybrid:", merged_w)
+            return merged_w
+        except Exception as e:
+            print("[REFASH AI] Lỗi đọc rule_weights.json, dùng mặc định:", e)
+
+    return default_w
+
+def get_user_body_shape(profile):
+    if not profile:
+        return ''
+    return str(getattr(profile, 'voc_dang', None) or getattr(profile, 'body_shape', '') or '').strip()
+
+def get_user_skin_tone(profile):
+    if not profile:
+        return ''
+    return str(getattr(profile, 'tong_mau_da', None) or getattr(profile, 'skin_tone', '') or '').strip()
 
 def get_or_create_danh_muc(dm_input):
     """
@@ -159,6 +203,7 @@ def generate_vnpay_url(don_hang, request):
 # ==============================================================================
 # 1. API GỢI Ý SẢN PHẨM TRANG CHỦ
 # ==============================================================================
+
 @csrf_exempt
 @api_view(['GET'])
 @permission_classes([AllowAny])
@@ -185,8 +230,11 @@ def recommend_products_api(request, user_id):
             if budget_qs.exists():
                 queryset = budget_qs
 
+        body_shape_val = get_user_body_shape(profile)
+        skin_tone_val = get_user_skin_tone(profile)
+
         rules = QuyTacGoiY.objects.filter(
-            voc_dang__iexact=getattr(profile, 'body_shape', ''),
+            voc_dang__iexact=body_shape_val,
             trang_thai='HoatDong'
         )
         target_styles = [r.kieu_dang for r in rules if getattr(r, 'kieu_dang', None)]
@@ -202,8 +250,8 @@ def recommend_products_api(request, user_id):
         return Response({
             'status': 'success',
             'user_profile': {
-                'body_shape': getattr(profile, 'body_shape', 'Chưa khảo sát') or 'Chưa khảo sát',
-                'skin_tone': getattr(profile, 'skin_tone', 'Chưa khảo sát') or 'Chưa khảo sát',
+                'body_shape': body_shape_val or 'Chưa khảo sát',
+                'skin_tone': skin_tone_val or 'Chưa khảo sát',
                 'min_budget': min_b,
                 'max_budget': max_b,
             },
@@ -1294,29 +1342,98 @@ def get_or_load_ai_model():
         GLOBAL_AI_MODEL = model
     return GLOBAL_AI_MODEL
 
+_HYBRID_WEIGHTS_CACHE = {"mtime": None, "weights": None}
+
+def load_hybrid_weights():
+    """Nạp bộ trọng số đã huấn luyện từ rule_weights.json (tự động cập nhật khi file thay đổi)."""
+    weights_file = os.path.join(settings.BASE_DIR, "saved_models", "rule_weights.json")
+    default_w = {"w_ai": 0.40, "w_body": 0.25, "w_style": 0.15, "w_color": 0.12, "w_price": 0.08}
+
+    if os.path.exists(weights_file):
+        try:
+            mtime = os.path.getmtime(weights_file)
+            if _HYBRID_WEIGHTS_CACHE["mtime"] == mtime and _HYBRID_WEIGHTS_CACHE["weights"] is not None:
+                return _HYBRID_WEIGHTS_CACHE["weights"]
+
+            with open(weights_file, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            w = data.get("weights", default_w)
+            _HYBRID_WEIGHTS_CACHE["mtime"] = mtime
+            _HYBRID_WEIGHTS_CACHE["weights"] = w
+            print("[REFASH AI] Đã nạp trọng số Hybrid học từ dữ liệu:", w)
+            return w
+        except Exception as e:
+            print("[REFASH AI] Lỗi đọc rule_weights.json, dùng mặc định:", e)
+
+    return default_w
 
 # ==============================================================================
 # 13. API GỢI Ý AI CÁ NHÂN HÓA SÂU (TWO-TOWER DEEP RECOMMENDATION API)
 # ==============================================================================
+
+def get_product_colors(sp):
+    val = getattr(sp, "mau_sac", None)
+    if val is None:
+        return set()
+    if hasattr(val, "all"):  # ManyToManyField
+        colors = set()
+        for m in val.all():
+            name = getattr(m, "ten_mau", None) or getattr(m, "ten", None) or str(m)
+            if name:
+                colors.add(str(name).strip().lower())
+        return colors
+    text = str(val).strip().lower()
+    return {text} if text else set()
+
 @csrf_exempt
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def recommend_deep_ai_api(request, user_id):
     try:
         model = get_or_load_ai_model()
+        weights = get_learned_rule_weights()
         profile = UserProfile.objects.filter(user_id=user_id).first() if user_id > 0 else None
 
-        # 1. Chuẩn bị đặc trưng User (User Features)
-        b_idx = BODY_SHAPE_MAP.get(str(getattr(profile, 'body_shape', '')).lower(), 0)
-        s_idx = SKIN_TONE_MAP.get(str(getattr(profile, 'skin_tone', '')).lower(), 0)
-        min_b = float(getattr(profile, 'ngan_sach_min', 0) or 0) / 1000000.0
-        max_b = float(getattr(profile, 'ngan_sach_max', 0) or 0) / 1000000.0
+        body_shape_val = get_user_body_shape(profile)
+        skin_tone_val = get_user_skin_tone(profile)
 
-        # Tải lịch sử tương tác thị giác
-        inter_sp_ids = TuongTac.objects.filter(user_id=user_id).values_list('san_pham_id', flat=True) if user_id > 0 else []
+        # 1. Chuẩn bị đặc trưng User (User Features)
+        b_idx = BODY_SHAPE_MAP.get(body_shape_val.lower(), 0)
+        s_idx = SKIN_TONE_MAP.get(skin_tone_val.lower(), 0)
+        min_b_vnd = float(getattr(profile, 'ngan_sach_min', 0) or 0)
+        max_b_vnd = float(getattr(profile, 'ngan_sach_max', 0) or 0)
+        min_b = min_b_vnd / 1000000.0
+        max_b = max_b_vnd / 1000000.0
+
+        # Lấy quy tắc kiểu dáng phù hợp với vóc dáng từ bảng QuyTacGoiY
+        rules = QuyTacGoiY.objects.filter(
+            voc_dang__iexact=body_shape_val,
+            trang_thai='HoatDong'
+        ) if body_shape_val else []
+        target_styles = {
+            r.kieu_dang.strip().lower()
+            for r in rules if getattr(r, 'kieu_dang', None)
+        }
+
+        # Tải lịch sử tương tác (vừa làm vector thị giác, vừa lấy gu danh mục & màu sắc)
+        inter_qs = (
+            TuongTac.objects.filter(user_id=user_id)
+            .select_related('san_pham')
+            .prefetch_related('san_pham__mau_sac')
+            if user_id > 0 else []
+        )
         hist_vectors = []
-        for h_id in inter_sp_ids:
-            dt = DacTrungAnh.objects.filter(hinh_anh__san_pham_id=h_id).first()
+        fav_cat_ids = set()
+        fav_colors = set()
+
+        for tt in inter_qs:
+            sp_hist = tt.san_pham
+            if sp_hist:
+                if sp_hist.danh_muc_id:
+                    fav_cat_ids.add(sp_hist.danh_muc_id)
+                fav_colors.update(get_product_colors(sp_hist))
+
+            dt = DacTrungAnh.objects.filter(hinh_anh__san_pham_id=tt.san_pham_id).first()
             if dt and dt.vector_dac_trung:
                 hist_vectors.append(json.loads(dt.vector_dac_trung))
 
@@ -1325,23 +1442,28 @@ def recommend_deep_ai_api(request, user_id):
         b_tensor = torch.tensor([b_idx], dtype=torch.long)
         s_tensor = torch.tensor([s_idx], dtype=torch.long)
         budget_tensor = torch.tensor([[min_b, max_b]], dtype=torch.float32)
-        visual_hist_tensor = torch.tensor([avg_v], dtype=torch.float32)
+        visual_hist_tensor = torch.tensor(np.array([avg_v]), dtype=torch.float32)
 
         # Trích xuất User Vector từ User Tower
         with torch.no_grad():
             user_embedding = model.user_tower(b_tensor, s_tensor, budget_tensor, visual_hist_tensor)
 
-        # 2. Xếp hạng toàn bộ danh sách sản phẩm đang bán
+        # 2. Xếp hạng toàn bộ sản phẩm bằng Hybrid (Two-Tower AI + Trọng số quy tắc đã học)
         categories = list(DanhMuc.objects.values_list('ma_dm', flat=True))
         cat_map = {c: min(i + 1, 49) for i, c in enumerate(categories)}
 
-        all_products = SanPham.objects.filter(trang_thai='DangBan').select_related('danh_muc')
+        all_products = (
+            SanPham.objects.filter(trang_thai='DangBan')
+            .select_related('danh_muc')
+            .prefetch_related('mau_sac')
+        )
         scored_products = []
 
         with torch.no_grad():
             for sp in all_products:
                 c_idx = cat_map.get(sp.danh_muc_id, 0)
-                p_val = float(sp.gia_ban or 0) / 1000000.0
+                gia_vnd = float(sp.gia_ban or 0)
+                p_val = gia_vnd / 1000000.0
 
                 dt_item = DacTrungAnh.objects.filter(hinh_anh__san_pham_id=sp.ma_sp).first()
                 item_vec = json.loads(dt_item.vector_dac_trung) if (dt_item and dt_item.vector_dac_trung) else np.zeros(2048, dtype=np.float32)
@@ -1349,15 +1471,39 @@ def recommend_deep_ai_api(request, user_id):
                 cat_tensor = torch.tensor([c_idx], dtype=torch.long)
                 style_tensor = torch.tensor([1], dtype=torch.long)
                 price_tensor = torch.tensor([[p_val]], dtype=torch.float32)
-                item_vec_tensor = torch.tensor([item_vec], dtype=torch.float32)
+                item_vec_tensor = torch.tensor(np.array([item_vec]), dtype=torch.float32)
 
                 item_embedding = model.item_tower(cat_tensor, style_tensor, price_tensor, item_vec_tensor)
-                
-                # Điểm tương hợp = Tích vô hướng giữa User Embedding và Item Embedding
-                match_score = float(torch.sum(user_embedding * item_embedding).item())
-                
+
+                # (A) Điểm tương hợp từ mạng Two-Tower chuẩn hóa về [0, 1]
+                raw_ai = float(torch.sum(user_embedding * item_embedding).item())
+                ai_score = max(0.0, min(1.0, (raw_ai + 1.0) / 2.0))
+
+                # (B) Các đặc trưng quy tắc thực tế [0 hoặc 1]
+                sp_kieu_dang = (getattr(sp, 'kieu_dang', '') or '').strip().lower()
+                body_match = 1.0 if (target_styles and sp_kieu_dang in target_styles) else 0.0
+
+                style_match = 1.0 if (sp.danh_muc_id in fav_cat_ids) else 0.0
+
+                sp_colors = get_product_colors(sp)
+                color_match = 1.0 if (sp_colors and (sp_colors & fav_colors)) else 0.0
+
+                if max_b_vnd > 0:
+                    price_match = 1.0 if (min_b_vnd <= gia_vnd <= max_b_vnd) else 0.0
+                else:
+                    price_match = 0.5  # Chưa khai báo ngân sách
+
+                # (C) Điểm tổng hợp Hybrid theo trọng số đã học
+                hybrid_score = (
+                    weights.get("w_ai", 0.40) * ai_score
+                    + weights.get("w_body", 0.25) * body_match
+                    + weights.get("w_style", 0.15) * style_match
+                    + weights.get("w_color", 0.12) * color_match
+                    + weights.get("w_price", 0.08) * price_match
+                )
+
                 # Chuyển đổi sang % độ phù hợp (50% - 99%)
-                match_percent = int(max(0.50, min(0.99, (match_score + 1) / 2)) * 100)
+                match_percent = int(max(0.50, min(0.99, hybrid_score)) * 100)
 
                 main_img = HinhAnhSP.objects.filter(san_pham=sp, la_anh_chinh=True).first() or HinhAnhSP.objects.filter(san_pham=sp).first()
                 img_url = main_img.duong_dan if (main_img and hasattr(main_img, 'duong_dan')) else 'https://via.placeholder.com/300'
@@ -1368,18 +1514,18 @@ def recommend_deep_ai_api(request, user_id):
                     'ma_sp': sp.ma_sp,
                     'name': sp.ten_sp,
                     'ten_sp': sp.ten_sp,
-                    'price': float(sp.gia_ban or 0),
-                    'gia_ban': float(sp.gia_ban or 0),
+                    'price': gia_vnd,
+                    'gia_ban': gia_vnd,
                     'category': cat_name,
                     'ten_danh_muc': cat_name,
                     'style': getattr(sp, 'kieu_dang', 'Tự do') or 'Tự do',
                     'kieu_dang': getattr(sp, 'kieu_dang', 'Tự do') or 'Tự do',
                     'image': img_url,
                     'match_score': f"{match_percent}%",
-                    'raw_score': match_score
+                    'raw_score': hybrid_score,
                 })
 
-        # Sắp xếp toàn bộ sản phẩm theo điểm AI giảm dần
+        # Sắp xếp toàn bộ sản phẩm theo điểm Hybrid giảm dần
         scored_products.sort(key=lambda x: x['raw_score'], reverse=True)
 
         # Ghép toàn bộ danh sách đã chấm điểm thành 4 bộ trang phục chuẩn
@@ -1387,13 +1533,14 @@ def recommend_deep_ai_api(request, user_id):
 
         return Response({
             'status': 'success',
-            'engine': 'Two-Tower Deep Neural Network (PyTorch) + Outfit Rules',
+            'engine': 'Hybrid: Two-Tower Deep AI + Learned Rule Weights',
+            'applied_weights': weights,
             'user_profile': {
-                'body_shape': getattr(profile, 'body_shape', 'Chưa khảo sát') if profile else 'Chưa khảo sát',
-                'skin_tone': getattr(profile, 'skin_tone', 'Chưa khảo sát') if profile else 'Chưa khảo sát',
+                'body_shape': body_shape_val or 'Chưa khảo sát',
+                'skin_tone': skin_tone_val or 'Chưa khảo sát',
             },
-            'recommendations': scored_products[:12],  # Giữ nguyên cho trang chủ home.html
-            'outfits': outfit_sets                    # Trả về đủ 4 bộ phối đồ cho outfit.html
+            'recommendations': scored_products[:12],
+            'outfits': outfit_sets
         }, status=status.HTTP_200_OK)
 
     except Exception as e:
@@ -1649,24 +1796,49 @@ def checkout_api(request):
         phuong_thuc_input = data.get('phuong_thuc_tt', 'COD')
 
         if not ho_ten or not so_dien_thoai or not dia_chi:
-            return Response({'status': 'error', 'message': 'Vui lòng điền đầy đủ thông tin nhận hàng!'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {'status': 'error', 'message': 'Vui lòng điền đầy đủ thông tin nhận hàng!'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
 
-        # 1. Lấy người dùng
         try:
             user = User.objects.get(pk=user_id)
         except User.DoesNotExist:
-            user = User.objects.first()
+            return Response(
+                {'status': 'error', 'message': 'Tài khoản không hợp lệ, vui lòng đăng nhập lại!'},
+                status=status.HTTP_401_UNAUTHORIZED
+            )
 
-        # 2. Lấy các món hàng trong Giỏ hàng
-        cart_items = GioHang.objects.filter(user=user)
-        if not cart_items.exists():
-            return Response({'status': 'error', 'message': 'Giỏ hàng của bạn đang trống!'}, status=status.HTTP_400_BAD_REQUEST)
-
-        # 3. Tính tổng tiền giỏ hàng
-        tong_tien = sum(item.so_luong * item.san_pham.gia_ban for item in cart_items if item.san_pham)
-
-        # 4. Ghi đơn hàng vào CSDL MySQL
         with transaction.atomic():
+            cart_items = list(GioHang.objects.select_related('san_pham').filter(user=user))
+            if not cart_items:
+                return Response(
+                    {'status': 'error', 'message': 'Giỏ hàng của bạn đang trống!'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            # Khóa sản phẩm để kiểm tra & trừ tồn kho an toàn (tránh đặt vượt tồn kho)
+            product_ids = [item.san_pham_id for item in cart_items if item.san_pham_id]
+            locked_products = {
+                sp.ma_sp: sp
+                for sp in SanPham.objects.select_for_update().filter(ma_sp__in=product_ids)
+            }
+
+            tong_tien = 0
+            for item in cart_items:
+                sp = locked_products.get(item.san_pham_id)
+                if not sp:
+                    continue
+                if sp.so_luong_ton < item.so_luong:
+                    return Response(
+                        {
+                            'status': 'error',
+                            'message': f'Sản phẩm "{sp.ten_sp}" chỉ còn {sp.so_luong_ton} sản phẩm trong kho!'
+                        },
+                        status=status.HTTP_400_BAD_REQUEST
+                    )
+                tong_tien += item.so_luong * sp.gia_ban
+
             trang_thai_dh = 'DaThanhToan' if phuong_thuc_input != 'COD' else 'ChoXacNhan'
 
             don_hang = DonHang.objects.create(
@@ -1679,21 +1851,27 @@ def checkout_api(request):
                 trang_thai=trang_thai_dh
             )
 
-            # Chuyển từng item giỏ hàng sang chi tiết đơn hàng
             for item in cart_items:
-                if item.san_pham:
+                sp = locked_products.get(item.san_pham_id)
+                if sp:
                     ChiTietDonHang.objects.create(
                         don_hang=don_hang,
-                        san_pham=item.san_pham,
-                        ten_sp=item.san_pham.ten_sp,
-                        gia_ban=item.san_pham.gia_ban,
+                        san_pham=sp,
+                        ten_sp=sp.ten_sp,
+                        gia_ban=sp.gia_ban,
                         so_luong=item.so_luong,
                         mau_sac=item.mau_sac,
                         kich_co=item.kich_co
                     )
 
-            # Xóa sạch giỏ hàng sau khi tạo đơn thành công
-            cart_items.delete()
+                    # Trừ tồn kho và cập nhật trạng thái nếu hết hàng
+                    sp.so_luong_ton = max(0, sp.so_luong_ton - item.so_luong)
+                    if sp.so_luong_ton == 0:
+                        sp.trang_thai = 'HetHang'
+                    sp.save()
+
+            cart_items_qs = GioHang.objects.filter(user=user)
+            cart_items_qs.delete()
 
         return Response({
             'status': 'success',
@@ -1703,7 +1881,10 @@ def checkout_api(request):
         }, status=status.HTTP_201_CREATED)
 
     except Exception as e:
-        return Response({'status': 'error', 'message': f'Lỗi hệ thống: {str(e)}'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        return Response(
+            {'status': 'error', 'message': f'Lỗi hệ thống: {str(e)}'},
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )
     
 # 1. API LẤY DANH SÁCH ĐƠN HÀNG CỦA NGƯỜI DÙNG
 @api_view(['GET'])
@@ -1801,15 +1982,35 @@ def admin_update_order_status_api(request):
     except DonHang.DoesNotExist:
         return Response({'status': 'error', 'message': 'Không tìm thấy đơn hàng!'}, status=status.HTTP_404_NOT_FOUND)
     
-# API LẤY TOÀN BỘ ĐƠN HÀNG TRONG CSDL CHO ADMIN
+# API LẤY TOÀN BỘ ĐƠN HÀNG TRONG CSDL CHO ADMIN & SHIPPER
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def admin_all_orders_api(request):
     try:
-        orders = DonHang.objects.all().order_by('-ngay_tao')
+        orders = DonHang.objects.select_related('user').all().order_by('-ngay_tao')
         data = []
         for o in orders:
-            items = ChiTietDonHang.objects.filter(don_hang=o)
+            items = ChiTietDonHang.objects.select_related('san_pham').filter(don_hang=o)
+            items_data = []
+            for item in items:
+                img_url = 'https://via.placeholder.com/60'
+                if item.san_pham:
+                    main_img = (
+                        item.san_pham.images.filter(la_anh_chinh=True).first()
+                        or item.san_pham.images.first()
+                    )
+                    if main_img and main_img.duong_dan:
+                        img_url = main_img.duong_dan
+
+                items_data.append({
+                    'ten_sp': item.ten_sp,
+                    'gia_ban': float(item.gia_ban),
+                    'so_luong': item.so_luong,
+                    'mau_sac': item.mau_sac,
+                    'kich_co': item.kich_co,
+                    'image': img_url
+                })
+
             data.append({
                 'ma_dh': f"RF-{o.ma_dh}",
                 'raw_id': o.ma_dh,
@@ -1821,42 +2022,10 @@ def admin_all_orders_api(request):
                 'phuong_thuc': o.phuong_thuc,
                 'trang_thai': o.trang_thai,
                 'ngay_tao': o.ngay_tao.strftime('%d/%m/%Y %H:%M'),
-                'items': [{
-                    'ten_sp': item.ten_sp,
-                    'gia_ban': float(item.gia_ban),
-                    'so_luong': item.so_luong,
-                    'mau_sac': item.mau_sac,
-                    'kich_co': item.kich_co,
-                    'image': item.san_pham.images.filter(la_anh_chinh=True).first().duong_dan if item.san_pham and item.san_pham.images.filter(la_anh_chinh=True).exists() else 'https://via.placeholder.com/60'
-                } for item in items]
+                'items': items_data
             })
         return Response({'status': 'success', 'orders': data}, status=status.HTTP_200_OK)
     except Exception as e:
         return Response({'status': 'error', 'message': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-    
-# Load mô hình khi khởi động Django
-MODEL_PATH = os.path.join(os.path.dirname(__file__), '..', 'saved_models', 'two_tower_ncf.pth')
-AI_MODEL = TwoTowerNCF()
-if os.path.exists(MODEL_PATH):
-    AI_MODEL.load_state_dict(torch.load(MODEL_PATH, map_location='cpu'))
-    AI_MODEL.eval()
-
-def recommend_personal_api(request):
-    user_id = int(request.GET.get('user_id', 1))
-    
-    all_items = torch.arange(1, 51, dtype=torch.long)
-    user_tensor = torch.tensor([user_id] * 50, dtype=torch.long)
-    
-    with torch.no_grad():
-        scores = AI_MODEL(user_tensor, all_items).numpy()
-        
-    top_indices = np.argsort(scores)[::-1][:5]
-    recommended_ids = all_items[top_indices].numpy().tolist()
-    
-    return JsonResponse({
-        'status': 'success',
-        'user_id': user_id,
-        'recommended_product_ids': recommended_ids
-    })
     
     

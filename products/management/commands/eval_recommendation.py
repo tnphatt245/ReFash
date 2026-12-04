@@ -6,8 +6,8 @@ import torch
 
 from django.core.management.base import BaseCommand
 from accounts.models import UserProfile
-from products.models import SanPham, TuongTac, DacTrungAnh, DanhMuc, HinhAnhSP
-from products.ai_engine import TwoTowerModel, BODY_SHAPE_MAP, SKIN_TONE_MAP
+from products.models import SanPham, TuongTac, DacTrungAnh, DanhMuc, QuyTacGoiY
+from products.ai_engine import BODY_SHAPE_MAP, SKIN_TONE_MAP
 from products.views import get_or_load_ai_model
 
 
@@ -34,7 +34,7 @@ def calculate_ndcg_at_k(recommended_ids, ground_truth_ids, k):
     for i, item_id in enumerate(rec_k):
         if item_id in ground_truth_ids:
             dcg += 1.0 / math.log2(i + 2)
-            
+
     idcg = sum(1.0 / math.log2(i + 2) for i in range(min(k, len(ground_truth_ids))))
     if idcg == 0.0:
         return 0.0
@@ -50,17 +50,27 @@ class Command(BaseCommand):
         # 1. Thu thập danh sách người dùng có lịch sử tương tác (Ground Truth)
         user_ids = list(TuongTac.objects.values_list('user_id', flat=True).distinct())
         if not user_ids:
-            # Fallback nếu CSDL chưa có dữ liệu tương tác
             user_ids = list(UserProfile.objects.values_list('user_id', flat=True))[:10]
 
         all_products = list(SanPham.objects.filter(trang_thai='DangBan'))
+        if not all_products:
+            self.stdout.write(self.style.ERROR("Không có sản phẩm nào đang bán để đánh giá."))
+            return
+
         categories = list(DanhMuc.objects.values_list('ma_dm', flat=True))
-        cat_map = {c: i + 1 for i, c in enumerate(categories)}
+        cat_map = {c: min(i + 1, 49) for i, c in enumerate(categories)}
+
+        # Cache sẵn vector đặc trưng ảnh sản phẩm vào RAM để đo độ trễ suy luận chính xác
+        product_vectors = {}
+        for dt in DacTrungAnh.objects.select_related('hinh_anh').all():
+            if dt.vector_dac_trung and dt.hinh_anh_id:
+                sp_id = dt.hinh_anh.san_pham_id
+                if sp_id not in product_vectors:
+                    product_vectors[sp_id] = np.array(json.loads(dt.vector_dac_trung), dtype=np.float32)
 
         # Load Two-Tower PyTorch Model
         model = get_or_load_ai_model()
 
-        # Kết quả tổng hợp
         metrics = {
             'rule_based': {'p3': [], 'p5': [], 'p10': [], 'r3': [], 'r5': [], 'r10': [], 'n3': [], 'n5': [], 'n10': [], 'time': []},
             'two_tower':  {'p3': [], 'p5': [], 'p10': [], 'r3': [], 'r5': [], 'r10': [], 'n3': [], 'n5': [], 'n10': [], 'time': []}
@@ -69,23 +79,31 @@ class Command(BaseCommand):
         # 2. Vòng lặp đánh giá từng User
         for u_id in user_ids:
             profile = UserProfile.objects.filter(user_id=u_id).first()
-            # Ground Truth = Các sản phẩm người dùng đã Xem / Yêu thích / Lưu
             ground_truth = list(TuongTac.objects.filter(user_id=u_id).values_list('san_pham_id', flat=True).distinct())
             if not ground_truth:
                 continue
+
+            raw_body = str(getattr(profile, 'voc_dang', None) or getattr(profile, 'body_shape', '') or '').strip()
+            raw_skin = str(getattr(profile, 'tong_mau_da', None) or getattr(profile, 'skin_tone', '') or '').strip()
 
             # ------------------------------------------------------------------
             # A. ĐÁNH GIÁ MÔ HÌNH RULE-BASED (Baseline)
             # ------------------------------------------------------------------
             start_rb = time.time()
             rb_qs = SanPham.objects.filter(trang_thai='DangBan')
-            if profile and profile.body_shape:
-                rb_qs = rb_qs.filter(kieu_dang__icontains=profile.body_shape)
+
+            if raw_body:
+                rules = QuyTacGoiY.objects.filter(voc_dang__iexact=raw_body, trang_thai='HoatDong')
+                target_styles = [r.kieu_dang for r in rules if getattr(r, 'kieu_dang', None)]
+                if target_styles:
+                    rb_qs = rb_qs.filter(kieu_dang__in=target_styles)
+                else:
+                    rb_qs = rb_qs.filter(kieu_dang__icontains=raw_body)
+
             rb_recommended_ids = list(rb_qs.values_list('ma_sp', flat=True))
-            # Nếu lọc không ra sản phẩm, fallback lấy danh sách mặc định
             if not rb_recommended_ids:
                 rb_recommended_ids = [p.ma_sp for p in all_products]
-            rb_latency = (time.time() - start_rb) * 1000.0  # miliseconds
+            rb_latency = (time.time() - start_rb) * 1000.0  # milliseconds
 
             metrics['rule_based']['time'].append(rb_latency)
             for k, key in [(3, '3'), (5, '5'), (10, '10')]:
@@ -97,18 +115,13 @@ class Command(BaseCommand):
             # B. ĐÁNH GIÁ MÔ HÌNH TWO-TOWER DEEP AI
             # ------------------------------------------------------------------
             start_tt = time.time()
-            
-            b_idx = BODY_SHAPE_MAP.get(str(getattr(profile, 'body_shape', '')).lower(), 0)
-            s_idx = SKIN_TONE_MAP.get(str(getattr(profile, 'skin_tone', '')).lower(), 0)
+
+            b_idx = BODY_SHAPE_MAP.get(raw_body.lower(), 0)
+            s_idx = SKIN_TONE_MAP.get(raw_skin.lower(), 0)
             min_b = float(getattr(profile, 'ngan_sach_min', 0) or 0) / 1000000.0
             max_b = float(getattr(profile, 'ngan_sach_max', 0) or 0) / 1000000.0
 
-            hist_vectors = []
-            for h_id in ground_truth:
-                dt = DacTrungAnh.objects.filter(hinh_anh__san_pham_id=h_id).first()
-                if dt and dt.vector_dac_trung:
-                    hist_vectors.append(json.loads(dt.vector_dac_trung))
-
+            hist_vectors = [product_vectors[h_id] for h_id in ground_truth if h_id in product_vectors]
             avg_v = np.mean(hist_vectors, axis=0) if hist_vectors else np.zeros(2048, dtype=np.float32)
 
             b_tensor = torch.tensor([b_idx], dtype=torch.long)
@@ -122,8 +135,7 @@ class Command(BaseCommand):
                 for sp in all_products:
                     c_idx = cat_map.get(sp.danh_muc_id, 0)
                     p_val = float(sp.gia_ban or 0) / 1000000.0
-                    dt_item = DacTrungAnh.objects.filter(hinh_anh__san_pham_id=sp.ma_sp).first()
-                    item_vec = json.loads(dt_item.vector_dac_trung) if (dt_item and dt_item.vector_dac_trung) else np.zeros(2048, dtype=np.float32)
+                    item_vec = product_vectors.get(sp.ma_sp, np.zeros(2048, dtype=np.float32))
 
                     cat_tensor = torch.tensor([c_idx], dtype=torch.long)
                     style_tensor = torch.tensor([1], dtype=torch.long)
@@ -136,7 +148,7 @@ class Command(BaseCommand):
 
             scored_items.sort(key=lambda x: x[1], reverse=True)
             tt_recommended_ids = [item[0] for item in scored_items]
-            tt_latency = (time.time() - start_tt) * 1000.0  # miliseconds
+            tt_latency = (time.time() - start_tt) * 1000.0  # milliseconds
 
             metrics['two_tower']['time'].append(tt_latency)
             for k, key in [(3, '3'), (5, '5'), (10, '10')]:
@@ -149,9 +161,9 @@ class Command(BaseCommand):
         tt_res = {key: np.mean(val) if val else 0.0 for key, val in metrics['two_tower'].items()}
 
         # 4. IN BẢNG SO SÁNH HIỆU NĂNG KHOA HỌC
-        self.stdout.write("\n" + "="*85)
+        self.stdout.write("\n" + "=" * 85)
         self.stdout.write(f"{'BẢNG SO SÁNH CHỈ SỐ ĐÁNH GIÁ MÔ HÌNH (EVALUATION COMPARISON TABLE)':^85}")
-        self.stdout.write("="*85)
+        self.stdout.write("=" * 85)
         self.stdout.write(f"{'Chỉ Số Đánh Giá (Metric)':<30} | {'Rule-Based (Baseline)':<22} | {'Two-Tower Deep AI':<22}")
         self.stdout.write("-" * 85)
 
@@ -168,4 +180,4 @@ class Command(BaseCommand):
         self.stdout.write(f"{'NDCG@10':<30} | {rb_res['n10']:6.4f}                  | {tt_res['n10']:6.4f}")
         self.stdout.write("-" * 85)
         self.stdout.write(f"{'Độ Trễ Phản Hồi (Latency)':<30} | {rb_res['time']:6.2f} ms                | {tt_res['time']:6.2f} ms")
-        self.stdout.write("="*85 + "\n")
+        self.stdout.write("=" * 85 + "\n")
